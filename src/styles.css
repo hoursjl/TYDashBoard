@@ -1,0 +1,733 @@
+@import "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap";:root{color:#edf3fb;font-synthesis:none;background:#0d141e;font-family:DM Sans,Noto Sans SC,Microsoft YaHei,sans-serif}*{box-sizing:border-box}html,body,#root{min-width:0;min-height:100%;margin:0}body{background:#0d141e;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.manager-route,.archive-route{background:radial-gradient(circle at 5% 0,#4f89e52e,#0000 30%),radial-gradient(circle at 95% 100%,#48c19a21,#0000 28%),#0d141e}.manager-shell,.archive-shell{width:min(1120px,100%);min-height:100vh;margin:0 auto;padding:26px 30px 42px}.topbar{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);background:#121b27d1;border:1px solid #ffffff1a;border-radius:17px;justify-content:space-between;align-items:center;gap:20px;min-height:58px;padding:10px 14px;display:flex;box-shadow:0 20px 55px #0000002e}.brand{align-items:center;gap:11px;min-width:0;display:flex}.brand-mark{color:#b8d5ff;background:linear-gradient(145deg,#79a8ff40,#6dcdaa1f);border-radius:11px;place-items:center;width:34px;height:34px;display:grid}.brand strong,.brand span{display:block}.brand strong{letter-spacing:.3px;font-size:15px}.brand span{color:#8997a9;white-space:nowrap;margin-top:3px;font-size:11px}.top-actions,.add-buttons{flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;display:flex}.system-pill{color:#9ad9b9;background:#53b48414;border:1px solid #67d89e2e;border-radius:9px;align-items:center;gap:7px;padding:7px 9px;font-size:11px;display:inline-flex}.status-dot{background:#71dfac;border-radius:50%;width:7px;height:7px;box-shadow:0 0 0 4px #71dfac1c}.button,.icon-action{color:#dbe6f6;background:0 0;border:1px solid #0000;transition:all .18s}.button{border-radius:10px;justify-content:center;align-items:center;gap:6px;min-height:34px;padding:8px 12px;font-size:12px;display:inline-flex}.button.secondary{background:#ffffff0b;border-color:#ffffff1f}.button.secondary:hover{background:#79a8ff1a;border-color:#91bbff59}.button.primary{color:#102036;background:#a6c9ff}.button.primary:hover{background:#c6dcff}.button:disabled{cursor:not-allowed;opacity:.42}.hero{justify-content:space-between;align-items:center;gap:30px;padding:64px 12px 40px;display:flex}.eyebrow{color:#87aef1;letter-spacing:1.7px;font-size:10px;font-weight:700}.hero h1,.archive-toolbar h1{letter-spacing:-1.2px;margin:10px 0 8px;font-size:clamp(28px,4vw,42px)}.hero p{color:#91a0b3;max-width:640px;margin:0;font-size:13px;line-height:1.8}.hero-orb{color:#b7d3ff;background:radial-gradient(circle at 30% 25%,#9ac3ff47,#688fd514 50%,#2e547f1a);border:1px solid #a0c7ff3b;border-radius:34px;flex:none;place-items:center;width:104px;height:104px;display:grid;transform:rotate(8deg);box-shadow:0 22px 55px #316eca2e}.stat-grid,.archive-summary{grid-template-columns:repeat(4,1fr);gap:10px;display:grid}.stat-card{background:#151f2cad;border:1px solid #ffffff17;border-radius:14px;padding:16px 17px}.stat-card span,.stat-card small{color:#8695a8;font-size:11px;display:block}.stat-card strong{color:#f1f6ff;margin:9px 0 5px;font-size:24px;font-weight:600;display:block}.section-head{justify-content:space-between;align-items:end;gap:18px;margin:46px 0 17px;display:flex}.section-head h2{margin:0 0 5px;font-size:20px}.section-head p{color:#8796a9;margin:0;font-size:12px}.workspace-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;display:grid}.admin-card{background:#121c29c4;border:1px solid #ffffff1a;border-radius:16px;padding:16px;box-shadow:0 15px 35px #0000001f}.admin-card-head{align-items:center;gap:10px;display:flex}.type-icon,.workspace-symbol{border-radius:11px;flex:none;place-items:center;display:grid}.type-icon{color:#b7d3ff;background:#76a4ef24;width:36px;height:36px}.type-icon.task{color:#aee9cc;background:#65d29f21}.admin-title{flex:1;min-width:0}.admin-title input,.admin-fields input,.admin-fields select{color:#eef4fc;background:#00000021;border:1px solid #ffffff1a;border-radius:8px;outline:none;width:100%}.admin-title input{padding:7px 8px;font-size:13px}.admin-title span{color:#8090a3;margin-top:5px;font-size:10px;display:block}.icon-action{color:#8899ad;border-radius:9px;place-items:center;width:31px;height:31px;display:grid}.icon-action:hover,.icon-action.active{color:#fff;background:#ffffff17}.icon-action.danger:hover{color:#ff9b9b;background:#f56d6d1a}.admin-fields{grid-template-columns:1fr 1.35fr 1.35fr;gap:10px;margin-top:19px;display:grid}.admin-fields label{color:#91a1b4;font-size:10px;display:block}.admin-fields b{float:right;color:#bad1f8;font-weight:500}.admin-fields select{margin-top:7px;padding:7px}.admin-fields input[type=range]{accent-color:#8db6ff;margin-top:13px;display:block}.admin-fields .toggle-field{flex-wrap:wrap;align-items:center;gap:7px;display:flex}.admin-fields .toggle-field b{margin-left:auto}.toggle-button{color:#9aa9bb;background:#00000021;border:1px solid #ffffff1f;border-radius:8px;width:100%;margin-top:5px;padding:7px 9px;font-size:11px}.toggle-button:hover{background:#79a8ff1a;border-color:#91bbff59}.toggle-button.on{color:#c6dcff;background:#79a8ff29;border-color:#8db6ff73}.admin-meta{color:#718096;align-items:center;gap:13px;margin-top:17px;font-size:10px;display:flex}.manager-toast{color:#b7f1d2;background:#184032f0;border:1px solid #71dfac4d;border-radius:11px;align-items:center;gap:7px;padding:11px 14px;font-size:12px;animation:.2s both toast-in;display:flex;position:fixed;bottom:25px;right:28px;box-shadow:0 16px 38px #00000040}@keyframes toast-in{0%{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}.workspace-route{background:0 0;width:100vw;min-width:0;height:100vh;min-height:0;overflow:hidden}.workspace-route #root{width:100%;height:100%}.desktop-workspace{--panel-opacity:.8;--panel-blur:32px;color:#edf4fd;width:100%;height:100%;position:relative;overflow:visible}.glass-card{border:1px solid #fff3;border-radius:16px;flex-direction:column;width:100%;height:100%;transition:background .18s,border-color .18s,box-shadow .18s;display:flex;position:relative;overflow:visible;box-shadow:0 16px 40px #00000047,inset 0 1px #ffffff12}.glass-card.glass-disabled{background:rgb(16 27 42/var(--panel-opacity));-webkit-backdrop-filter:none}.glass-card.glass-enabled{background:0 0;border-color:#d3e8ff6b;box-shadow:0 18px 46px #00000052,0 0 28px #6eaeff1f,inset 0 1px #fff3}.desktop-workspace.editing .glass-card{border-style:dashed;border-color:#8bbbffb3;box-shadow:0 16px 40px #0000004d,0 0 0 3px #77a9ff1a}.workspace-bar{-webkit-user-select:none;user-select:none;cursor:default;border-bottom:1px solid #ffffff1a;justify-content:space-between;align-items:center;gap:9px;min-height:55px;padding:10px 12px;display:flex}.desktop-workspace.editing .workspace-bar{cursor:grab}.desktop-workspace.editing .workspace-bar:active{cursor:grabbing}.workspace-heading{align-items:center;gap:9px;min-width:0;display:flex}.workspace-symbol{color:#a9c9ff;background:#79a9ff21;width:30px;height:30px}.workspace-symbol.task{color:#a9e7c6;background:#5bd29a1f}.heading-copy{min-width:0}.heading-copy strong,.heading-copy input,.heading-copy small{display:block}.heading-copy strong{text-overflow:ellipsis;white-space:nowrap;font-size:13px;overflow:hidden}.heading-copy input{color:#f1f6ff;background:#0000001f;border:1px solid #ffffff29;border-radius:7px;outline:none;width:150px;padding:5px 7px;font-size:12px}.heading-copy small{color:#8c9caf;margin-top:4px;font-size:10px}.workspace-actions{gap:4px;display:flex}.round-button{color:#a0aec0;background:0 0;border:0;border-radius:8px;place-items:center;width:28px;height:28px;display:grid}.round-button:hover{color:#fff;background:#ffffff1a}.workspace-body{flex:1;min-height:0;padding:12px 13px;overflow:auto}.note-line{border-radius:8px;align-items:center;gap:7px;min-height:36px;padding:4px 3px;display:flex;position:relative}.note-line:hover,.note-line.due{background:#ffffff0f}.note-line.due{box-shadow:inset 3px 0 #f4c35c}.note-line .bullet{color:#8eb8ff;font-size:19px;line-height:0}.note-line input,.task-title input,.add-row input{color:#edf3fb;background:0 0;border:1px solid #0000;border-radius:7px;outline:none;flex:1;min-width:0;font-size:12px}.note-line input{padding:7px 4px}.note-line input:focus,.task-title input:focus{background:#00000021;border-color:#86b2ff80}.line-actions{gap:2px;display:flex}.alarm-icon,.delete-icon{background:0 0;border:0;border-radius:7px;place-items:center;width:25px;height:25px;display:grid}.alarm-icon{color:#596878}.alarm-icon:hover,.alarm-icon.set{color:#8cb5ff;background:#7da9ff1c}.alarm-icon.due{color:#f3c359;background:#f3c35921}.alarm-icon.muted{color:#566473}.delete-icon{color:#697687}.delete-icon:hover{color:#ff9898;background:#f96c6c1a}.note-line>small{color:#89a4cf;font-size:9px;position:absolute;bottom:-1px;right:60px}.add-row{gap:6px;margin-top:9px;display:flex}.add-row input{background:#0000001f;border-color:#ffffff1a;padding:8px 9px}.add-row input::placeholder{color:#68788c}.add-row button{color:#b8d1ff;background:#79a8ff1f;border:1px solid #85b2ff52;border-radius:8px;place-items:center;width:32px;display:grid}.task-line{background:#ffffff09;border:1px solid #ffffff12;border-radius:10px;margin-bottom:7px;padding:9px 8px}.task-line.running{background:#5f8fde14;border-color:#7eb1ff40}.task-line.paused{border-color:#f5c66438}.task-title{align-items:center;gap:7px;display:flex}.task-status-dot{border:1px solid #8090a2;border-radius:50%;flex:none;width:8px;height:8px}.task-line.running .task-status-dot{background:#84b3ff;border-color:#84b3ff;box-shadow:0 0 0 3px #84b3ff1f}.task-line.paused .task-status-dot{background:#f2c55d;border-color:#f2c55d}.task-bottom{color:#8292a6;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;padding-left:15px;font-size:10px;display:flex}.task-bottom>span{align-items:center;gap:4px;display:flex}.task-controls{gap:4px;display:flex}.task-controls button{color:#a9c8fc;background:#77a8ff1a;border:0;border-radius:6px;align-items:center;gap:3px;padding:4px 6px;font-size:10px;display:inline-flex}.task-controls button:hover{background:#77a8ff33}.task-controls .finish{color:#a3e6c2;background:#61d39d1a}.empty-state{color:#78889c;flex-direction:column;align-items:center;gap:7px;padding:29px 6px 18px;font-size:11px;display:flex}.workspace-footer{color:#8291a4;border-top:1px solid #ffffff14;justify-content:space-between;align-items:center;gap:8px;min-height:38px;padding:8px 13px;font-size:10px;display:flex}.footer-link{color:#eaa0a0;background:0 0;border:0;align-items:center;gap:4px;padding:3px 0;font-size:10px;display:inline-flex}.footer-hint{color:#7592bb}.appearance-controls{color:#8494a8;border-top:1px solid #ffffff14;gap:7px;padding:9px 13px 11px;font-size:10px;display:grid}.appearance-controls label{align-items:center;gap:8px;display:flex}.appearance-controls input{accent-color:#88b3ff;flex:1}.resize-handle,.resize-grip{cursor:nwse-resize;border-bottom:3px solid #99c4ffd1;border-right:3px solid #99c4ffd1;border-radius:0 0 7px;width:17px;height:17px;position:absolute;bottom:-3px;right:-3px}.alignment-route,.alignment-route #root{background:0 0;width:100vw;min-width:0;height:100vh;min-height:0;overflow:hidden}.alignment-overlay{pointer-events:none;width:100%;height:100%;position:fixed;inset:0}.guide-rect{box-sizing:border-box;border:1px dashed #a5cdff57;border-radius:8px;position:absolute}.guide-rect.active{border:1px solid #b1dbffeb;box-shadow:0 0 0 1px #5aa6ff47,0 0 18px #5aa6ff2e}.guide-gap{z-index:2;color:#d6eaff;justify-content:center;align-items:center;font:10px/1 ui-monospace,SFMono-Regular,Consolas,monospace;display:flex;position:absolute}.guide-gap.x{border-top:2px solid #b1dbfff2}.guide-gap.y{border-left:2px solid #b1dbfff2}.guide-gap.equal-gap{border-top-color:#6fe7b5fa}.guide-gap.equal-gap span{color:#d9ffeb;background:#125340f0;border-color:#6fe7b59e}.guide-edge{z-index:3;border-top:2px solid #ffd66ffa;height:0;position:absolute}.guide-edge span{color:#fff0bd;white-space:nowrap;background:#584317f0;border:1px solid #ffd66f9e;border-radius:4px;padding:3px 6px;font:10px/1 ui-monospace,SFMono-Regular,Consolas,monospace;position:absolute;top:-23px;left:50%;transform:translate(-50%);box-shadow:0 3px 10px #00000038}.guide-edge.bottom span{top:5px}.guide-gap span{white-space:nowrap;background:#173557eb;border:1px solid #b1dbff61;border-radius:4px;padding:3px 5px;box-shadow:0 3px 10px #00000038}.alignment-guides{z-index:3;pointer-events:none;position:absolute;inset:0}.alignment-guides span{color:#bad5ff;background:#2a4875e0;border-radius:5px;padding:4px 7px;font-size:9px;position:absolute;top:-23px;left:0}.alignment-guides i,.alignment-guides b{border-style:dashed;border-color:#8fc1ffad;display:block;position:absolute}.alignment-guides i{border-top-width:1px;top:50%;left:-16px;right:-16px}.alignment-guides b{border-left-width:1px;top:-16px;bottom:-16px;left:50%}.modal-layer{z-index:20;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);background:#060b1285;border-radius:16px;place-items:center;padding:14px;display:grid;position:absolute;inset:0}.small-modal,.due-modal{background:#172436;border:1px solid #ffffff26;border-radius:14px;width:min(300px,100%);padding:17px;box-shadow:0 25px 60px #0000005c}.modal-head{justify-content:space-between;align-items:start;gap:10px;display:flex}.modal-head h3,.due-modal h3{margin:7px 0 5px;font-size:16px}.modal-note,.due-modal p{color:#8e9db0;margin:10px 0 13px;font-size:11px;line-height:1.5}.small-modal label{color:#a1afc0;margin-top:11px;font-size:10px;display:block}.small-modal label input,.small-modal label select{color:#eaf2ff;background:#00000026;border:1px solid #ffffff1f;border-radius:8px;outline:none;width:100%;margin-top:6px;padding:8px;display:block}.modal-actions{justify-content:flex-end;gap:7px;margin-top:16px;display:flex}.celebrate-badge,.celebration-stars{color:#f5cf70;background:#f5cf701f;place-items:center;display:grid}.celebrate-badge{border-radius:14px;width:45px;height:45px}.due-modal .eyebrow{color:#efc96a;margin-top:14px;display:block}.celebration{z-index:30;color:#fff6d5;background:#1f2730f0;border:1px solid #f5cf7061;border-radius:20px;flex-direction:column;align-items:center;gap:6px;min-width:205px;padding:20px 24px;animation:.35s both celebrate;display:flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 22px 60px #0006,0 0 38px #f5cf7021}.celebration-stars{border-radius:14px;width:43px;height:43px;animation:1s ease-in-out infinite alternate sparkle}.celebration strong{font-size:16px}.celebration span,.celebration small{color:#c0b995;font-size:11px}@keyframes celebrate{0%{opacity:0;transform:translate(-50%,-46%)scale(.88)}to{opacity:1;transform:translate(-50%,-50%)scale(1)}}@keyframes sparkle{0%{transform:rotate(-7deg)scale(.96)}to{transform:rotate(7deg)scale(1.06)}}.archive-panel{background:#111b28bf;border:1px solid #ffffff1a;border-radius:18px;margin-top:34px;padding:22px}.archive-toolbar{justify-content:space-between;align-items:end;gap:15px;display:flex}.archive-toolbar h1{margin-bottom:0;font-size:28px}.period-tabs{background:#00000024;border-radius:10px;gap:4px;padding:4px;display:flex}.period-tabs button{color:#8d9bae;background:0 0;border:0;border-radius:7px;padding:7px 11px;font-size:11px}.period-tabs button.active{color:#dceaff;background:#82b2ff2e}.archive-summary{grid-template-columns:repeat(3,1fr);margin:25px 0 16px}.archive-list{flex-direction:column;gap:7px;min-height:255px;display:flex}.archive-item{background:#ffffff09;border:1px solid #ffffff12;border-radius:11px;align-items:center;gap:11px;padding:11px 12px;display:flex}.archive-task-icon{color:#9de0bc;background:#61d39d1f;border-radius:9px;place-items:center;width:28px;height:28px;display:grid}.archive-task-main{flex:1;min-width:0}.archive-task-main strong,.archive-task-main span{text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.archive-task-main strong{color:#eef5ff;font-size:12px}.archive-task-main span,.archive-item time{color:#8090a4;margin-top:4px;font-size:10px}.archive-item time{text-align:right;width:90px;margin:0}.archive-empty{color:#7d8da1;flex-direction:column;justify-content:center;align-items:center;gap:9px;min-height:255px;display:flex}.archive-empty strong{color:#b8c4d4;font-size:13px}.archive-empty span{font-size:11px}.archive-footer{color:#78899d;justify-content:space-between;align-items:center;gap:12px;padding-top:19px;font-size:10px;display:flex}.archive-footer>div{gap:7px;display:flex}.loading{color:#91a2b8;place-items:center;gap:10px;min-height:100vh;font-size:12px;display:grid}.loading-spinner{border:2px solid #8db8ff38;border-top-color:#9fc2ff;border-radius:50%;width:21px;height:21px;animation:.7s linear infinite spin}@keyframes spin{to{transform:rotate(360deg)}}@media (width<=820px){.manager-shell,.archive-shell{padding:15px}.topbar,.hero,.section-head,.archive-toolbar,.archive-footer{flex-direction:column;align-items:flex-start}.top-actions{justify-content:flex-start}.stat-grid{grid-template-columns:repeat(2,1fr)}.workspace-admin-grid,.admin-fields{grid-template-columns:1fr}.admin-meta{flex-wrap:wrap}.hero-orb{display:none}.archive-item time{width:auto;margin-left:auto}}.type-icon.countdown,.workspace-symbol.countdown{color:#f3c980;background:#f1be5f24}.countdown-admin-fields{background:#f1be5f09;border:1px solid #f1be5f1f;border-radius:11px;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px;margin-top:12px;padding:12px;display:grid}.countdown-admin-fields label{color:#91a1b4;font-size:10px;display:block}.countdown-admin-fields input,.countdown-admin-fields select{color:#eef4fc;background:#00000021;border:1px solid #ffffff1a;border-radius:8px;outline:none;width:100%;margin-top:7px;padding:7px 8px}.countdown-datetime-wrap,.countdown-select-wrap{margin-top:7px;position:relative}.countdown-datetime-wrap svg,.countdown-select-wrap svg{z-index:1;color:#8fc7ff;pointer-events:none;position:absolute;top:50%;right:9px;transform:translateY(-50%)}.countdown-datetime-wrap svg{color:#ffd36f;left:9px;right:auto}.countdown-admin-fields .countdown-datetime-input,.countdown-admin-fields .countdown-select-wrap select{margin-top:0}.countdown-admin-fields .countdown-datetime-input{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;color:#fff7df;background:linear-gradient(135deg,#74531c8c,#1c2c42eb);border-color:#ffd36f9e;min-height:34px;padding-left:31px;box-shadow:0 0 0 1px #ffd36f14,0 5px 16px #00000029}.countdown-admin-fields .countdown-datetime-input:focus{border-color:#ffd36f;box-shadow:0 0 0 3px #ffd36f29}.countdown-admin-fields .countdown-datetime-input::-webkit-calendar-picker-indicator{opacity:1;filter:invert(86%)sepia(72%)saturate(540%)hue-rotate(351deg)brightness(106%)contrast(102%);cursor:pointer;width:18px;height:18px;margin-right:2px}.countdown-admin-fields .countdown-style-select{appearance:none;color:#f1f7ff;background:linear-gradient(135deg,#1b3d62f5,#162337fa);border-color:#71b7ffa8;padding-right:30px;box-shadow:0 0 0 1px #71b7ff14,0 5px 16px #00000029}.countdown-admin-fields .countdown-style-select:focus{border-color:#8fc7ff;box-shadow:0 0 0 3px #71b7ff29}.countdown-admin-fields select option{color:#f1f7ff;background:#172b43}.countdown-admin-fields select option:checked{color:#fff;background:#2b6093}.countdown-preview{background:#0000001f;border:1px solid #ffffff17;border-radius:11px;margin-top:10px;padding:10px 12px 12px}.countdown-preview-label{color:#9eafc2;margin-bottom:8px;font-size:10px;display:block}.countdown-body{border-radius:12px;flex-direction:column;flex:1;justify-content:center;gap:14px;min-height:230px;padding:24px 18px;display:flex;position:relative;overflow:hidden}.countdown-body:before{display:none}.countdown-title{color:#fffc;letter-spacing:.5px;align-items:center;gap:7px;font-size:11px;display:flex}.countdown-target{color:#fff;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 14px #0003;font-size:clamp(16px,4vw,24px);font-weight:600;overflow:hidden}.countdown-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;display:grid}.countdown-unit{background:#00000014;border:1px solid #ffffff29;border-radius:10px;flex-direction:column;align-items:center;gap:5px;padding:11px 5px 9px;display:flex;box-shadow:inset 0 1px #ffffff14}.countdown-unit b{color:#fff;font-variant-numeric:tabular-nums;font-family:DM Sans,Microsoft YaHei,sans-serif;font-size:clamp(20px,5vw,32px);font-weight:700;line-height:1;display:inline-block}.countdown-unit span{color:#ffffffb8;font-size:10px}.countdown-empty,.countdown-expired{color:#ffffffd6;text-align:center;border:1px dashed #ffffff4d;border-radius:10px;padding:17px 12px;font-size:12px}.countdown-expired{color:#fff1bd;background:#ffda7721;border-style:solid}.countdown-hint{color:#fff9;font-size:10px}.countdown-plain .countdown-digit{color:#fff;-webkit-text-fill-color:currentColor;text-shadow:none;filter:none;background:0 0;animation:none}.countdown-aurora .countdown-digit{color:#d9fff4;background:linear-gradient(120deg,#fff 0%,#9fffe1 35%,#9eb8ff 70%,#f3c8ff 100%);-webkit-text-fill-color:transparent;text-shadow:0 0 16px #84ffde47;-webkit-background-clip:text;background-clip:text;animation:4s ease-in-out infinite alternate countdown-aurora-shift}.countdown-sunset .countdown-digit{color:#ffe5ba;background:linear-gradient(120deg,#fff3d0 0%,#ffc16c 45%,#ff8d9f 100%);-webkit-text-fill-color:transparent;text-shadow:0 0 16px #ffa45d40;-webkit-background-clip:text;background-clip:text}.countdown-neon .countdown-digit{color:#74efff;text-shadow:0 0 5px #6feefff2,0 0 15px #4dc1ffb8,0 0 28px #8559ff8c;animation:1.8s ease-in-out infinite countdown-neon-pulse}.countdown-ocean .countdown-digit{color:#c8f4ff;background:linear-gradient(120deg,#e7ffff 0%,#8ddcff 48%,#53a8ff 100%);-webkit-text-fill-color:transparent;text-shadow:0 0 16px #63ccff4d;-webkit-background-clip:text;background-clip:text}@keyframes countdown-aurora-shift{0%{filter:hue-rotate();transform:translateY(0)}to{filter:hue-rotate(18deg);transform:translateY(-1px)}}@keyframes countdown-neon-pulse{0%,to{opacity:.86;transform:scale(1)}50%{opacity:1;transform:scale(1.025)}}.countdown-workspace .countdown-frame-minimal.glass-card{border:1px solid #ffffff14;border-radius:10px;box-shadow:0 7px 22px #0003}.countdown-workspace .countdown-frame-minimal .workspace-bar{border-bottom-color:#ffffff12;min-height:36px;padding:5px 8px}.countdown-workspace .countdown-frame-minimal .workspace-footer{border-top-color:#ffffff0f;padding:5px 8px}.countdown-surface{display:contents}.countdown-workspace .countdown-frame-hidden.glass-card{box-shadow:none;-webkit-backdrop-filter:none;background:0 0;border:0;border-radius:10px}.countdown-workspace .countdown-frame-hidden .workspace-bar,.countdown-workspace .countdown-frame-hidden .workspace-footer{display:none}.countdown-workspace .countdown-frame-hidden .countdown-body{background:0 0;justify-content:center;gap:0;min-height:100%;padding:0}.countdown-workspace .countdown-frame-hidden .countdown-surface{border-radius:10px;flex-direction:column;flex:none;gap:10px;width:100%;padding:7px 4px 8px;display:flex}.countdown-workspace .countdown-frame-hidden.glass-card.glass-disabled .countdown-surface,.countdown-workspace .countdown-frame-hidden.glass-card.glass-enabled .countdown-surface{background:rgb(16 27 42/var(--panel-opacity));-webkit-backdrop-filter:none}.countdown-workspace.editing .countdown-frame-hidden .countdown-body{cursor:move;touch-action:none}.countdown-workspace.locked .countdown-frame-hidden .countdown-body{cursor:default}.countdown-workspace .countdown-frame-hidden .countdown-title{color:#ffffffe0;font-size:13px}.countdown-workspace .countdown-frame-hidden .countdown-grid{width:100%}.countdown-workspace .countdown-frame-hidden .countdown-unit{background:#00000014;border-color:#ffffff1f}.countdown-preview .countdown-grid{gap:6px}.countdown-preview .countdown-unit{border-color:#ffffff1f;padding:8px 4px 7px}.countdown-preview .countdown-unit b{font-size:22px}.countdown-preview .countdown-unit span{font-size:9px}.stat-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}@media (width<=820px){.countdown-admin-fields{grid-template-columns:1fr}.countdown-grid{gap:5px}.countdown-unit{padding-inline:2px}}.workspace-route,.workspace-route #root,body.workspace-route{background:0 0!important}html:has(body.workspace-route){background:0 0!important}.desktop-workspace{isolation:isolate}.glass-card{isolation:isolate;position:relative;overflow:hidden;background:0 0!important}.glass-card:before,.glass-card:after{content:"";pointer-events:none;border-radius:inherit;position:absolute;inset:0}.workspace-route .glass-card:before{z-index:0;background:0 0}.workspace-route .glass-card:after{z-index:0;background:rgb(16 27 42/var(--panel-opacity))}.workspace-route .glass-card.glass-disabled{-webkit-backdrop-filter:none}.workspace-route .glass-card.glass-enabled:before{z-index:0;background-image:var(--workspace-backdrop,none);filter:blur(var(--panel-blur));background-position:50%;background-repeat:no-repeat;background-size:cover;inset:-24px;transform:scale(1.08)}.workspace-route .glass-card.glass-enabled{-webkit-backdrop-filter:blur(var(--panel-blur)) saturate(1.45) contrast(1.04)}.workspace-route .glass-card>*{z-index:1;position:relative}.workspace-route .workspace-body,.workspace-route .workspace-footer,.workspace-route .workspace-bar{background:0 0!important}.workspace-route .countdown-frame-hidden.glass-card{box-shadow:none;border:0;border-radius:0;background:0 0!important}.workspace-route .countdown-frame-hidden.glass-card.glass-enabled{-webkit-backdrop-filter:none!important}.workspace-route .countdown-frame-hidden.glass-card:before,.workspace-route .countdown-frame-hidden.glass-card:after,.workspace-route .countdown-frame-hidden .workspace-bar,.workspace-route .countdown-frame-hidden .workspace-footer{display:none}.workspace-route .countdown-frame-hidden .countdown-body{justify-content:center;align-items:center;gap:0;min-height:100%;padding:0;background:0 0!important}.workspace-route .countdown-frame-hidden .countdown-surface{isolation:isolate;-webkit-backdrop-filter:none;border-radius:8px;flex-direction:column;flex:none;align-self:center;gap:10px;width:max-content;min-width:max-content;max-width:none;padding:4px 5px 5px;display:flex;position:relative;overflow:hidden;background:rgb(16 27 42/var(--panel-opacity))!important}.workspace-route .countdown-frame-hidden.glass-card.glass-enabled .countdown-surface{-webkit-backdrop-filter:none}.workspace-route .countdown-frame-hidden .countdown-surface>*{z-index:1;position:relative}.workspace-route .countdown-frame-hidden .countdown-grid{flex:none;grid-template-columns:58px repeat(3,42px);width:208px;min-width:208px;max-width:208px}.workspace-route .countdown-frame-hidden .countdown-unit{box-sizing:border-box;width:100%;min-width:0}.workspace-route .countdown-frame-hidden .countdown-digit{font-variant-numeric:tabular-nums}.workspace-route .countdown-frame-hidden .countdown-title{text-overflow:ellipsis;white-space:nowrap;max-width:100%;overflow:hidden}.workspace-route .countdown-frame-hidden .countdown-title,.workspace-route .countdown-frame-hidden .countdown-grid,.workspace-route .countdown-frame-hidden .countdown-empty,.workspace-route .countdown-frame-hidden .countdown-expired{align-self:center}.alignment-route,.alignment-route #root,body.alignment-route{background:0 0!important}
+/* Keep desktop workspace layout independent from content intrinsic size. */
+.desktop-workspace { width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+.glass-card { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+/* Keep hidden countdown information footprint stable while values update. */
+.workspace-route .countdown-frame-hidden .countdown-surface { width: 218px; min-width: 218px; max-width: 218px; box-sizing: border-box; flex: 0 0 auto; }
+.workspace-route .countdown-frame-hidden .countdown-title { width: 208px; min-width: 0; max-width: 208px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Reduce the perceived weight of the hidden countdown blur without changing the native blur layer. */
+.workspace-route .countdown-frame-hidden.glass-card.glass-enabled .countdown-surface {
+  background: rgb(16 27 42 / calc(var(--panel-opacity) * 0.55));
+}
+
+/* Hidden countdown transparency fix: keep the renderer full-size for dragging, but size the visible surface to its content. */
+.workspace-route .countdown-frame-hidden.glass-card::before,.workspace-route .countdown-frame-hidden.glass-card::after{background:transparent!important;filter:none!important}
+.countdown-workspace .countdown-frame-hidden .countdown-body{align-items:center}
+.countdown-workspace .countdown-frame-hidden .countdown-surface{width:min(218px,calc(100% - 8px));max-width:calc(100% - 8px)}
+.countdown-workspace .countdown-frame-hidden .countdown-grid{width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* Hidden countdown native-surface sizing: the native window follows this exact footprint. */
+.workspace-route,.workspace-route #root,.workspace-route .desktop-workspace,.workspace-route .countdown-frame-hidden,.workspace-route .countdown-frame-hidden.glass-card,.workspace-route .countdown-frame-hidden .countdown-body{background:transparent!important}
+.workspace-route .countdown-frame-hidden .countdown-body{width:100%;height:100%;min-height:0;overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center}
+.workspace-route .countdown-frame-hidden .countdown-surface{width:218px;min-width:218px;max-width:218px;height:106px;min-height:106px;max-height:106px;box-sizing:border-box;flex:0 0 218px}
+.workspace-route .countdown-frame-hidden .countdown-title{width:208px;min-width:208px;max-width:208px}
+.workspace-route .countdown-frame-hidden .countdown-grid{width:208px;min-width:208px;max-width:208px}
+.workspace-route .countdown-frame-hidden.glass-card::before,.workspace-route .countdown-frame-hidden.glass-card::after{display:none!important}
+
+
+/* Hidden countdown backdrop is rendered in the content window to prevent detached native layers. */
+.workspace-route .countdown-frame-hidden .countdown-surface {
+  isolation: isolate;
+  background: transparent !important;
+}
+.workspace-route .countdown-frame-hidden .countdown-surface::before,
+.workspace-route .countdown-frame-hidden .countdown-surface::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+  border-radius: inherit;
+}
+.workspace-route .countdown-frame-hidden .countdown-surface::before {
+  inset: -24px;
+  background-image: var(--workspace-backdrop, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(var(--panel-blur));
+  opacity: var(--panel-opacity);
+  transform: scale(1.08);
+}
+.workspace-route .countdown-frame-hidden .countdown-surface::after {
+  inset: 0;
+  background: rgb(16 27 42 / var(--panel-opacity));
+}
+.workspace-route .countdown-frame-hidden.glass-card.glass-disabled .countdown-surface::before {
+  display: none;
+}
+.workspace-route .countdown-frame-hidden .countdown-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Keep the hidden countdown title complete while retaining a stable footprint for each configured event. */
+.workspace-route .countdown-frame-hidden .countdown-surface {
+  width: var(--hidden-countdown-width);
+  min-width: var(--hidden-countdown-width);
+  max-width: var(--hidden-countdown-width);
+  flex-basis: var(--hidden-countdown-width);
+}
+.workspace-route .countdown-frame-hidden .countdown-title {
+  width: calc(var(--hidden-countdown-width) - 10px);
+  min-width: 0;
+  max-width: calc(var(--hidden-countdown-width) - 10px);
+}
+
+
+/* Manager panel responsive layout and precise opacity control. */
+.manager-shell,
+.archive-shell {
+  box-sizing: border-box;
+  width: min(1240px, 100%);
+  padding: clamp(18px, 3vw, 30px) clamp(16px, 3.5vw, 34px) 44px;
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+}
+
+.top-actions,
+.add-buttons {
+  min-width: 0;
+}
+
+.section-head {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.section-head > div:first-child {
+  min-width: 0;
+}
+
+.workspace-admin-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.admin-card {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  padding: 18px;
+}
+
+.admin-card-head {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 31px 31px;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-title,
+.admin-fields > label,
+.countdown-admin-fields > label {
+  min-width: 0;
+}
+
+.admin-fields {
+  grid-template-columns: minmax(96px, 0.8fr) minmax(168px, 1.45fr) minmax(112px, 0.85fr);
+  align-items: end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-fields > label,
+.countdown-admin-fields > label {
+  display: grid;
+  gap: 7px;
+}
+
+.admin-fields select,
+.admin-fields input[type="range"],
+.countdown-admin-fields input,
+.countdown-admin-fields select {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.admin-fields select,
+.admin-fields input[type="range"] {
+  margin-top: 0;
+}
+
+.admin-fields .field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-fields b {
+  float: none;
+  flex: none;
+}
+
+.opacity-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+}
+
+.opacity-control .opacity-range {
+  width: 100%;
+}
+
+.opacity-number-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: #9eafc4;
+  font-size: 12px;
+}
+
+.opacity-number {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 7px 6px !important;
+  text-align: right;
+}
+
+.opacity-number::-webkit-inner-spin-button,
+.opacity-number::-webkit-outer-spin-button {
+  margin-left: 3px;
+}
+
+.admin-fields .toggle-field {
+  align-content: start;
+  align-items: stretch;
+  display: grid;
+  gap: 7px;
+}
+
+.admin-fields .toggle-button {
+  box-sizing: border-box;
+  min-height: 34px;
+  margin-top: 0;
+}
+
+.countdown-admin-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 13px;
+}
+
+.countdown-admin-fields input,
+.countdown-admin-fields select,
+.countdown-datetime-wrap,
+.countdown-select-wrap {
+  margin-top: 0;
+}
+
+.countdown-datetime-wrap,
+.countdown-select-wrap {
+  min-width: 0;
+}
+
+.admin-meta {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+@media (max-width: 980px) {
+  .topbar {
+    grid-template-columns: 1fr;
+  }
+
+  .top-actions {
+    justify-content: flex-start;
+  }
+
+  .workspace-admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .manager-shell,
+  .archive-shell {
+    padding-inline: 14px;
+  }
+
+  .brand span {
+    white-space: normal;
+  }
+
+  .hero {
+    padding: 42px 2px 30px;
+  }
+
+  .section-head {
+    margin-top: 34px;
+  }
+
+  .add-buttons,
+  .top-actions {
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .add-buttons .button,
+  .top-actions .button {
+    flex: 1 1 148px;
+  }
+
+  .admin-fields,
+  .countdown-admin-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-card {
+    padding: 15px;
+  }
+}
+
+
+/* Hidden countdown: keep the Electron window transparent and limit the visible backdrop to the actual timer information. */
+.workspace-route .countdown-frame-hidden .countdown-body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+}
+.workspace-route .countdown-frame-hidden .countdown-surface {
+  width: min(520px, calc(100% - 12px));
+  min-width: 0;
+  max-width: 520px;
+  height: clamp(118px, calc(100% - 12px), 164px);
+  min-height: 118px;
+  max-height: calc(100% - 12px);
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 12px;
+  gap: 10px;
+  isolation: isolate;
+  overflow: hidden;
+  background: transparent !important;
+}
+.workspace-route .countdown-frame-hidden .countdown-title,
+.workspace-route .countdown-frame-hidden .countdown-grid {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+.workspace-route .countdown-frame-hidden .countdown-title {
+  flex: 0 0 auto;
+  font-size: clamp(11px, 3.2vw, 13px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-route .countdown-frame-hidden .countdown-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+.workspace-route .countdown-frame-hidden .countdown-unit {
+  min-height: 0;
+  justify-content: center;
+}
+.workspace-route .countdown-frame-hidden .countdown-unit .countdown-digit {
+  font-size: clamp(24px, min(8vw, 20vh), 48px);
+}
+.workspace-route .countdown-frame-hidden .countdown-surface::before {
+  inset: -24px;
+  background-image: var(--workspace-backdrop, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(var(--panel-blur));
+  opacity: 1;
+  transform: scale(1.08);
+}
+.workspace-route .countdown-frame-hidden .countdown-surface::after {
+  inset: 0;
+  background: rgb(16 27 42 / var(--panel-opacity));
+}
+.workspace-route .countdown-frame-hidden.glass-card.glass-disabled .countdown-surface::before {
+  display: none;
+}
+.workspace-route .countdown-frame-hidden .countdown-surface > * {
+  position: relative;
+  z-index: 1;
+}
+.workspace-route .countdown-frame-hidden .countdown-resize-handle {
+  z-index: 3;
+  right: 5px;
+  bottom: 5px;
+  border-color: rgb(168 208 255 / 0.92);
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.42));
+}
+
+/* Make the native date picker a distinct high-contrast action. */
+.countdown-datetime-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: stretch;
+}
+.countdown-datetime-wrap .countdown-datetime-input {
+  grid-column: 1;
+  min-width: 0;
+  padding-right: 10px;
+}
+.countdown-datetime-wrap .countdown-datetime-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+}
+.countdown-datetime-wrap .date-picker-button {
+  grid-column: 2;
+  color: #061827;
+  background: linear-gradient(135deg, #9ee7ff 0%, #46b9ff 52%, #3588f5 100%);
+  border: 1px solid #d5f6ff;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-shadow: 0 1px rgb(255 255 255 / 0.38);
+  box-shadow: 0 0 0 1px rgb(80 202 255 / 0.25), 0 6px 16px rgb(33 148 255 / 0.38), inset 0 1px rgb(255 255 255 / 0.78);
+}
+.countdown-datetime-wrap .date-picker-button:hover,
+.countdown-datetime-wrap .date-picker-button:focus-visible {
+  color: #031521;
+  background: linear-gradient(135deg, #c5f3ff 0%, #68caff 52%, #4698ff 100%);
+  border-color: #f1fdff;
+  outline: none;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgb(100 210 255 / 0.34), 0 8px 20px rgb(33 148 255 / 0.44), inset 0 1px rgb(255 255 255 / 0.88);
+}
+.countdown-datetime-wrap .date-picker-button:active {
+  transform: translateY(0);
+  box-shadow: 0 0 0 2px rgb(100 210 255 / 0.28), inset 0 2px 5px rgb(12 80 160 / 0.18);
+}
+.countdown-datetime-wrap .date-picker-button svg {
+  position: static;
+  color: currentColor;
+  transform: none;
+  pointer-events: none;
+}
+@media (width <= 620px) {
+  .countdown-datetime-wrap {
+    grid-template-columns: 1fr;
+  }
+  .countdown-datetime-wrap .countdown-datetime-input,
+  .countdown-datetime-wrap .date-picker-button {
+    grid-column: 1;
+  }
+}
+
+
+/* Compact countdown workspaces use the same native visual surface as note and task workspaces. */
+.workspace-route .countdown-compact.glass-card {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid rgb(211 232 255 / 0.42) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.28), inset 0 1px rgb(255 255 255 / 0.11) !important;
+}
+.workspace-route .countdown-compact.glass-card.glass-enabled {
+  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(1.45) contrast(1.04) !important;
+  backdrop-filter: blur(var(--panel-blur)) saturate(1.45) contrast(1.04) !important;
+}
+.workspace-route .countdown-compact.glass-card.glass-disabled {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.workspace-route .countdown-compact.glass-card::before {
+  display: block !important;
+  inset: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+.workspace-route .countdown-compact.glass-card::after {
+  display: block !important;
+  inset: 0 !important;
+  background: rgb(16 27 42 / var(--panel-opacity)) !important;
+}
+.workspace-route .countdown-compact .workspace-bar,
+.workspace-route .countdown-compact .workspace-footer {
+  display: none !important;
+}
+.workspace-route .countdown-compact .countdown-body {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 12px !important;
+  gap: 10px !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  touch-action: none;
+  user-select: none;
+}
+.workspace-route .countdown-workspace.editing .countdown-compact .countdown-body {
+  cursor: grab;
+}
+.workspace-route .countdown-workspace.editing .countdown-compact .countdown-body:active {
+  cursor: grabbing;
+}
+.workspace-route .countdown-compact .countdown-surface {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 1 1 auto !important;
+  align-self: stretch !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+.workspace-route .countdown-compact .countdown-surface::before,
+.workspace-route .countdown-compact .countdown-surface::after {
+  display: none !important;
+}
+.workspace-route .countdown-compact .countdown-title {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: clamp(12px, 1.8vw, 14px) !important;
+}
+.workspace-route .countdown-compact .countdown-grid {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 1 1 auto !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(0, 1fr) !important;
+  align-content: stretch !important;
+}
+.workspace-route .countdown-compact .countdown-unit {
+  min-width: 0;
+  min-height: 0;
+  justify-content: center;
+  padding: 8px 4px 7px;
+}
+.workspace-route .countdown-compact .countdown-unit .countdown-digit {
+  font-size: clamp(24px, min(7vw, 12vh), 46px) !important;
+}
+
+
+/* Spectrum assigns a stable vivid color to each countdown unit without changing the panel surface. */
+.workspace-route .countdown-spectrum .countdown-digit {
+  -webkit-text-fill-color: currentColor;
+  -webkit-background-clip: border-box;
+  background: none;
+  animation: none;
+}
+.workspace-route .countdown-spectrum .countdown-unit:nth-child(1) .countdown-digit {
+  color: #ff6eae;
+  text-shadow: 0 0 7px rgb(255 87 163 / 0.9), 0 0 17px rgb(255 87 163 / 0.42);
+}
+.workspace-route .countdown-spectrum .countdown-unit:nth-child(2) .countdown-digit {
+  color: #63e7ff;
+  text-shadow: 0 0 7px rgb(66 219 255 / 0.9), 0 0 17px rgb(66 219 255 / 0.42);
+}
+.workspace-route .countdown-spectrum .countdown-unit:nth-child(3) .countdown-digit {
+  color: #ffd36a;
+  text-shadow: 0 0 7px rgb(255 196 79 / 0.9), 0 0 17px rgb(255 196 79 / 0.42);
+}
+.workspace-route .countdown-spectrum .countdown-unit:nth-child(4) .countdown-digit {
+  color: #bb8dff;
+  text-shadow: 0 0 7px rgb(172 113 255 / 0.9), 0 0 17px rgb(172 113 255 / 0.42);
+}
+
+
+/* Compact countdown quick actions stay in the title-row corner without restoring the full header. */
+.workspace-route .countdown-compact .workspace-bar {
+  position: absolute !important;
+  z-index: 12;
+  top: 6px;
+  right: 7px;
+  display: flex !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+.workspace-route .countdown-compact .workspace-bar .workspace-heading {
+  display: none !important;
+}
+.workspace-route .countdown-compact .workspace-bar .workspace-actions {
+  display: flex !important;
+  gap: 4px;
+  pointer-events: auto;
+}
+.workspace-route .countdown-compact .workspace-bar .round-button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid rgb(211 232 255 / 0.38);
+  border-radius: 7px;
+  background: rgb(19 34 54 / 0.58);
+  color: #d9ecff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.2);
+}
+.workspace-route .countdown-compact .workspace-bar .round-button:hover {
+  border-color: rgb(142 206 255 / 0.9);
+  background: rgb(54 105 149 / 0.78);
+  color: #ffffff;
+}
+.workspace-route .countdown-compact .countdown-title {
+  padding-right: 62px;
+}
+
+
+/* Keep the full target date readable by reserving only icon space for the picker shortcut. */
+.countdown-datetime-wrap {
+  grid-template-columns: minmax(0, 1fr) 40px;
+  gap: 7px;
+}
+.countdown-datetime-wrap .date-picker-button.icon-only {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  gap: 0;
+}
+.countdown-datetime-wrap .countdown-datetime-input {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  letter-spacing: -0.12px;
+}
+
+
+/* Reuse the standard workspace action treatment for compact countdown controls. */
+.workspace-route .countdown-compact .workspace-bar .round-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a0aec0;
+  box-shadow: none;
+}
+.workspace-route .countdown-compact .workspace-bar .round-button:hover {
+  border: 0;
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+  box-shadow: none;
+  transform: none;
+}
+
+
+/* Merge the calendar shortcut into the target-time input as one control. */
+.countdown-datetime-wrap {
+  display: block;
+  position: relative;
+}
+.countdown-datetime-wrap .countdown-datetime-input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding-right: 51px;
+}
+.countdown-datetime-wrap .date-picker-button.icon-only {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  right: 2px;
+  width: 38px;
+  min-width: 38px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgb(255 228 145 / 0.82);
+  border-radius: 0 7px 7px 0;
+  background: linear-gradient(135deg, rgb(255 218 112 / 0.94), rgb(235 166 52 / 0.86));
+  color: #3e2700;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.43), 0 0 0 1px rgb(136 85 8 / 0.16);
+}
+.countdown-datetime-wrap .date-picker-button.icon-only:hover,
+.countdown-datetime-wrap .date-picker-button.icon-only:focus-visible {
+  border-color: rgb(255 245 202 / 0.95);
+  background: linear-gradient(135deg, #ffe69a, #f3b741);
+  color: #2e1b00;
+  outline: none;
+  transform: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.62), 0 0 0 2px rgb(255 207 93 / 0.2);
+}
+.countdown-datetime-wrap .date-picker-button.icon-only:active {
+  transform: none;
+  background: linear-gradient(135deg, #edbb53, #d99521);
+  box-shadow: inset 0 1px 4px rgb(77 51 8 / 0.3);
+}
+
+
+/* Give the full target timestamp visual priority in the countdown settings. */
+.countdown-admin-fields > label:nth-child(2) {
+  grid-column: 1 / -1;
+}
+.countdown-admin-fields > label:nth-child(2) .countdown-datetime-input {
+  padding-left: 12px;
+  padding-right: 55px;
+  font-size: 13px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* Apply the same spectrum treatment to the manager preview. */
+.countdown-preview.countdown-spectrum .countdown-digit {
+  -webkit-text-fill-color: currentColor;
+  -webkit-background-clip: border-box;
+  background: none;
+  animation: none;
+}
+.countdown-preview.countdown-spectrum .countdown-unit:nth-child(1) .countdown-digit {
+  color: #ff6eae;
+  text-shadow: 0 0 7px rgb(255 87 163 / 0.9), 0 0 17px rgb(255 87 163 / 0.42);
+}
+.countdown-preview.countdown-spectrum .countdown-unit:nth-child(2) .countdown-digit {
+  color: #63e7ff;
+  text-shadow: 0 0 7px rgb(66 219 255 / 0.9), 0 0 17px rgb(66 219 255 / 0.42);
+}
+.countdown-preview.countdown-spectrum .countdown-unit:nth-child(3) .countdown-digit {
+  color: #ffd36a;
+  text-shadow: 0 0 7px rgb(255 196 79 / 0.9), 0 0 17px rgb(255 196 79 / 0.42);
+}
+.countdown-preview.countdown-spectrum .countdown-unit:nth-child(4) .countdown-digit {
+  color: #bb8dff;
+  text-shadow: 0 0 7px rgb(172 113 255 / 0.9), 0 0 17px rgb(172 113 255 / 0.42);
+}

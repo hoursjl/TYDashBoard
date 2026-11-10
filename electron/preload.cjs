@@ -1,0 +1,26 @@
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("desktopBoard", {
+  getState: () => ipcRenderer.invoke("get-state"),
+  saveState: (state) => ipcRenderer.invoke("save-state", state),
+  saveWorkspace: (workspace) => ipcRenderer.invoke("save-workspace", workspace),
+  setWorkspaceBlur: (id, enabled) => ipcRenderer.invoke("set-workspace-blur", id, enabled),
+  setWorkspaceBounds: (id, bounds) => ipcRenderer.invoke("set-workspace-bounds", id, bounds),
+  setWorkspaceVisualRegion: (id, region) => ipcRenderer.invoke("set-workspace-visual-region", id, region),
+  previewWorkspaceBounds: (id, bounds) => ipcRenderer.send("preview-workspace-bounds", id, bounds),
+  beginWorkspaceInteraction: (id) => ipcRenderer.invoke("begin-workspace-interaction", id),
+  getAlignmentModel: () => ipcRenderer.invoke("get-alignment-model"),
+  endWorkspaceInteraction: () => ipcRenderer.invoke("end-workspace-interaction"),
+  getAutoStart: () => ipcRenderer.invoke("get-auto-start"),
+  setAutoStart: (enabled) => ipcRenderer.invoke("set-auto-start", enabled),
+  setDesktopMode: (enabled) => ipcRenderer.invoke("set-desktop-mode", enabled),
+  openManager: () => ipcRenderer.invoke("open-manager"),
+  openArchive: () => ipcRenderer.invoke("open-archive"),
+  exportData: (payload) => ipcRenderer.invoke("export-data", payload),
+  showItemInFolder: (filePath) => ipcRenderer.invoke("show-item-in-folder", filePath),
+  quit: () => ipcRenderer.invoke("quit-app"),
+  onStateChanged: (listener) => { const callback = (_event, state) => listener(state); ipcRenderer.on("state-changed", callback); return () => ipcRenderer.removeListener("state-changed", callback); },
+  onReminderDue: (listener) => { const callback = (_event, payload) => listener(payload); ipcRenderer.on("reminder-due", callback); return () => ipcRenderer.removeListener("reminder-due", callback); },
+  onAlignmentChanged: (listener) => { const callback = (_event, model) => listener(model); ipcRenderer.on("alignment-changed", callback); return () => ipcRenderer.removeListener("alignment-changed", callback); },
+  onWorkspaceBackdrop: (listener) => { const callback = (_event, payload) => listener(payload); ipcRenderer.on("workspace-backdrop", callback); return () => ipcRenderer.removeListener("workspace-backdrop", callback); },
+});

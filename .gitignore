@@ -1,0 +1,21 @@
+﻿node_modules/
+dist/
+release/
+.dev-cache/
+dev.log
+*.log
+
+# Keep agent configuration and generated diagnostics outside version control.
+/.agents/
+/.codex/
+/coverage-launch/
+/coverage/
+/.tmp*
+/test-user-data*/
+/test-artifacts/
+/test-results/
+/playwright-report/
+/*.png
+/*.txt
+/main.cjs
+*.tsbuildinfo
