@@ -1,7 +1,11 @@
 {
   "name": "desktop-board",
-  "version": "0.2.0",
+  "version": "1.0.7",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hoursjl/TYDashBoard.git"
+  },
   "description": "A calm glass desktop board for notes and tasks.",
   "main": "electron/main.cjs",
   "type": "module",
@@ -10,14 +14,20 @@
     "build": "tsc --noEmit && vite build",
     "start": "electron .",
     "preview": "vite preview",
-    "dist": "npm run build && electron-builder --win",
-    "dist:portable": "npm run build && electron-builder --win portable",
-    "dist:installer": "npm run build && electron-builder --win nsis"
+    "dist": "npm run build && electron-builder --win --publish never",
+    "dist:portable": "npm run build && electron-builder --win portable --publish never",
+    "dist:installer": "npm run build && electron-builder --win nsis --publish never"
   },
   "build": {
     "appId": "com.desktopboard.app",
-    "productName": "DesktopBoard",
+    "productName": "TYDashBoard",
     "asar": true,
+    "publish": [{
+      "provider": "github",
+      "owner": "hoursjl",
+      "repo": "TYDashBoard",
+      "releaseType": "draft"
+    }],
     "directories": {
       "output": "release"
     },
@@ -41,27 +51,38 @@
           ]
         }
       ],
-      "artifactName": "DesktopBoard-${version}-${arch}.${ext}",
-      "signAndEditExecutable": false
+      "artifactName": "TYDashBoard-${version}-${arch}.${ext}",
+      "icon": "build/icon.ico",
+      "signExecutable": false
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "DesktopBoard",
+      "shortcutName": "TYDashBoard",
       "deleteAppDataOnUninstall": false,
       "include": "build/installer.nsh"
     },
     "portable": {
-      "artifactName": "DesktopBoard-${version}-portable.${ext}"
+      "artifactName": "TYDashBoard-${version}-portable.${ext}"
     },
-    "electronDist": "node_modules/electron/dist"
+    "electronDist": "node_modules/electron/dist",
+    "electronLanguages": [
+      "en-GB",
+      "en-US",
+      "zh-CN",
+      "zh-TW"
+    ]
   },
-  "dependencies": {
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
     "@vitejs/plugin-react": "latest",
     "concurrently": "latest",
     "cross-env": "latest",
+    "electron": "37.10.3",
+    "electron-builder": "26.15.3",
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
@@ -69,11 +90,8 @@
     "vite": "latest",
     "wait-on": "latest"
   },
-  "devDependencies": {
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.5",
-    "electron-builder": "26.15.3",
-    "electron": "37.10.3"
-  },
-  "author": "Desktop Board"
+  "author": "TYDashBoard",
+  "dependencies": {
+    "electron-updater": "^6.8.3"
+  }
 }

@@ -13,6 +13,7 @@ dev.log
 /.tmp*
 /test-user-data*/
 /test-artifacts/
+/test-data/
 /test-results/
 /playwright-report/
 /*.png

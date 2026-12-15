@@ -1,0 +1,57 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate version and prepare notes
+        shell: pwsh
+        run: |
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($env:GITHUB_REF_NAME -cne "v$($package.version)" -or $package.version -notmatch '^\d+\.\d+\.\d+$') {
+            throw 'Tag must match the stable package.json version.'
+          }
+          $changelog = Get-Content CHANGELOG.md -Raw
+          $heading = '(?ms)^## V' + [regex]::Escape($package.version) + ' - [^\r\n]+\r?\n(.*?)(?=^## |\z)'
+          $match = [regex]::Match($changelog, $heading)
+          if (!$match.Success) { throw 'Missing release notes for this version.' }
+          $match.Groups[1].Value.Trim() | Set-Content "$env:RUNNER_TEMP/release-notes.md" -Encoding utf8
+      - run: npm ci
+      - run: npm run dist
+      - name: Validate release files and write checksums
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $names = @("TYDashBoard-$version-x64.exe", "TYDashBoard-$version-x64.exe.blockmap", "TYDashBoard-$version-portable.exe", 'latest.yml')
+          $lines = foreach ($name in $names) {
+            $file = Get-Item "release/$name" -ErrorAction Stop
+            if ($file.Length -eq 0) { throw "Empty release file: $name" }
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $name"
+          }
+          $lines | Set-Content release/SHA256SUMS.txt -Encoding ascii
+      - name: Create release draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          gh release create $env:GITHUB_REF_NAME --verify-tag --draft --title "TYDashBoard $version" --notes-file "$env:RUNNER_TEMP/release-notes.md" "release/TYDashBoard-$version-x64.exe" "release/TYDashBoard-$version-x64.exe.blockmap" "release/TYDashBoard-$version-portable.exe" release/latest.yml release/SHA256SUMS.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Release draft creation failed.' }

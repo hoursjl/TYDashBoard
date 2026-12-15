@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { AlarmClock, Archive, ArchiveRestore, CalendarDays, Check, CheckCircle2, ChevronDown, Edit3, Eye, EyeOff, LayoutGrid, Lock, Pause, Play, Plus, RotateCcw, Settings2, Sparkles, StickyNote, Timer, Trash2, Unlock, X } from "lucide-react";
+import { AlarmClock, Archive, ArchiveRestore, CalendarDays, Check, CheckCircle2, ChevronDown, Download, Edit3, Eye, EyeOff, LayoutGrid, Lock, Pause, Play, Plus, RotateCcw, Settings2, Sparkles, StickyNote, Timer, Trash2, Unlock, X } from "lucide-react";
+
+import { Appearance, ApplicationSettings, defaultPreferences, useTheme, type Preferences } from "./Appearance";
+import { RichEditor } from "./RichEditor";
+import { emptyRich, fromPlain, plainText, type RichText } from "./content";
+import { resizeDirections, resizeStep, type Edges } from "./geometry";
+import brandIcon from "../electron/tray.png";
+import { version as appVersion } from "../package.json";
 
 type WorkspaceType = "note" | "task" | "countdown";
 type CountdownStyle = "plain" | "aurora" | "sunset" | "neon" | "ocean" | "spectrum";
@@ -8,15 +15,15 @@ type CountdownConfig = { targetAt: string; eventName: string; style: CountdownSt
 type TaskStatus = "todo" | "running" | "paused" | "completed";
 type ReminderStatus = "none" | "scheduled" | "snoozed" | "triggered";
 type Reminder = { enabled: boolean; remindAt: string; advanceMinutes: number; status: ReminderStatus; triggeredAt?: string };
-type NoteItem = { id: string; content: string; createdAt: string; updatedAt: string; order: number; reminder: Reminder };
+type NoteItem = { id: string; content: string; createdAt: string; updatedAt: string; order: number; reminder: Reminder; rich?: RichText };
 type TaskEvent = { type: string; at: string };
-type TaskItem = { id: string; title: string; status: TaskStatus; createdAt: string; startedAt?: string; completedAt?: string; activeStartedAt?: string; totalActiveMs: number; events: TaskEvent[] };
+type TaskItem = { id: string; title: string; status: TaskStatus; createdAt: string; startedAt?: string; completedAt?: string; activeStartedAt?: string; totalActiveMs: number; events: TaskEvent[]; rich?: RichText };
 type Workspace = { id: string; type: WorkspaceType; title: string; x: number; y: number; width: number; height: number; opacity: number; blur: number; editMode: boolean; collapsed: boolean; notes: NoteItem[]; tasks: TaskItem[]; countdown: CountdownConfig };
-type AppState = { version: number; desktopMode: boolean; workspaces: Workspace[] };
+type AppState = { version: number; desktopMode: boolean; workspaces: Workspace[]; preferences?: Preferences };
 type WorkspaceBounds = { x: number; y: number; width: number; height: number };
 type AlignmentWorkspace = WorkspaceBounds & { id: string };
 type AlignmentModel = { activeId: string; originX: number; originY: number; workspaces: AlignmentWorkspace[] };
-type ResizeEdges = { left: boolean; top: boolean; right: boolean; bottom: boolean };
+type ResizeEdges = Edges;
 type WorkspaceInteraction = { kind: "drag" | "resize"; edges?: ResizeEdges; startScreenX: number; startScreenY: number; x: number; y: number; width: number; height: number };
 
 const SNAP_DISTANCE = 10;
@@ -82,13 +89,11 @@ function getCountdownParts(value: string, now = Date.now()) { if (!value) return
 function toLocalDateTime(value?: string) { if (!value) return ""; const date = new Date(value); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
 function fromLocalDateTime(value: string) { return value ? new Date(value).toISOString() : ""; }
 function useBoardState() { const [state, setState] = useState<AppState | null>(null); useEffect(() => { let active = true; const board = api(); void (board ? board.getState() : Promise.resolve(fallbackState())).then((value) => { if (active) setState(value as AppState); }); const off = board?.onStateChanged((next) => setState(next as AppState)); return () => { active = false; off?.(); }; }, []); return state; }
-async function saveState(next: AppState) { const result = await api()?.saveState(next); return (result as AppState | undefined) || next; }
-async function saveWorkspace(workspace: Workspace) { const result = await api()?.saveWorkspace(workspace); return result as AppState | undefined; }
 function useRouteClass(route: string) { useEffect(() => { document.body.className = route; if (route === "workspace-route" || route === "alignment-route") { document.documentElement.style.background = "transparent"; document.body.style.background = "transparent"; } else { document.documentElement.style.background = ""; document.body.style.background = ""; } return () => { document.body.className = ""; document.documentElement.style.background = ""; document.body.style.background = ""; }; }, [route]); }
 
 function useHashRoute() { const [hash, setHash] = useState(window.location.hash); useEffect(() => { const onHashChange = () => setHash(window.location.hash); window.addEventListener("hashchange", onHashChange); return () => window.removeEventListener("hashchange", onHashChange); }, []); return hash; }
 
-function App() { const hash = useHashRoute(); const route = hash.startsWith("#workspace=") ? "workspace-route" : hash === "#guides" ? "alignment-route" : hash === "#archive" ? "archive-route" : "manager-route"; useRouteClass(route); if (hash.startsWith("#workspace=")) return <WorkspaceWindow id={decodeURIComponent(hash.slice("#workspace=".length))} />; if (hash === "#guides") return <AlignmentOverlay />; if (hash === "#archive") return <ArchiveWindow />; return <ManagerWindow />; }
+function App() { const hash = useHashRoute(); const route = hash.startsWith("#workspace=") ? "workspace-route" : hash === "#guides" ? "alignment-route" : hash === "#archive" ? "archive-route" : "manager-route"; useRouteClass(route); if (hash.startsWith("#workspace=")) return <WorkspaceWindow id={decodeURIComponent(hash.slice("#workspace=".length))} />; if (hash === "#guides") return <AlignmentOverlay />; return <ManagerWindow page={hash === "#archive" ? "archive" : hash === "#appearance" ? "appearance" : hash === "#settings" ? "settings" : "workspaces"} />; }
 
 function AlignmentOverlay() {
   const [model, setModel] = useState<AlignmentModel | null>(null);
@@ -143,9 +148,18 @@ function AlignmentOverlay() {
   return <main className="alignment-overlay" aria-hidden="true">{rects.map((rect) => <div key={rect.id} className={"guide-rect " + (rect.id === activeId ? "active" : "")} style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }} />)}{edges.map((edge) => <div key={edge.key} className={"guide-edge " + edge.kind} style={{ left: edge.left, top: edge.top, width: edge.width }}><span>{edge.label}</span></div>)}{gaps.map((gap) => <div key={gap.key} className={"guide-gap " + gap.kind} style={{ left: gap.left, top: gap.top, width: gap.width, height: gap.height }}><span>{gap.label ? gap.label + " " : ""}{gap.value}px</span></div>)}</main>;
 }
 
-function ManagerWindow() {
+type ManagerPage = "workspaces" | "appearance" | "archive" | "settings";
+const managerPages = [["workspaces", "工作区", LayoutGrid], ["appearance", "外观", Edit3], ["archive", "任务归档", Archive], ["settings", "应用设置", Settings2]] as const;
+const workspaceTypes = [["note", "记事", StickyNote], ["task", "任务", Check], ["countdown", "倒计时", Timer]] as const;
+function ManagerWindow({ page }: { page: ManagerPage }) {
   const state = useBoardState();
+  const [selectedId, setSelectedId] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [newType, setNewType] = useState<WorkspaceType>("note");
+  const preferences = state?.preferences || defaultPreferences;
+  useTheme(preferences);
   const [notice, setNotice] = useState("");
+  const [layoutBusy, setLayoutBusy] = useState(false);
   const [autoStart, setAutoStart] = useState<boolean | null>(null);
   const [blurBusy, setBlurBusy] = useState<Record<string, boolean>>({});
   useEffect(() => {
@@ -154,6 +168,7 @@ function ManagerWindow() {
     void board.getAutoStart().then((enabled) => setAutoStart(Boolean(enabled)));
   }, []);
   if (!state) return <Loading />;
+  const selected = state.workspaces.find((item) => item.id === selectedId) || state.workspaces[0];
   const update = async (workspaceId: string, patch: Partial<Workspace>) => {
     if (Object.prototype.hasOwnProperty.call(patch, "blur")) {
       const board = api();
@@ -168,7 +183,7 @@ function ManagerWindow() {
         return;
       }
     }
-    await saveState({ ...state, workspaces: state.workspaces.map((workspace) => workspace.id === workspaceId ? { ...workspace, ...patch } : workspace) });
+    try { await api()?.patchWorkspace(workspaceId, patch); } catch { setNotice("保存失败，请重试"); }
   };
   const addWorkspace = async (type: WorkspaceType) => {
     const offset = state.workspaces.length * 28;
@@ -188,35 +203,85 @@ function ManagerWindow() {
       tasks: type === "task" ? [makeTask("新的任务")] : [],
       countdown: emptyCountdown(),
     };
-    await saveState({ ...state, workspaces: [...state.workspaces, workspace], desktopMode: true });
+    try { await api()?.manageWorkspace("add", workspace); } catch { setNotice("新建工作区失败"); return; }
+    setAdding(false);
+    setSelectedId(workspace.id);
     setNotice("已新增工作区");
   };
   const remove = async (workspaceId: string) => {
-    if (state.workspaces.length <= 1) { setNotice("至少保留一个工作区"); return; }
     if (!window.confirm("确定删除这个工作区吗？其中的内容也会从桌面移除。")) return;
-    await saveState({ ...state, workspaces: state.workspaces.filter((workspace) => workspace.id !== workspaceId) });
+    try { await api()?.manageWorkspace("delete", workspaceId); } catch { setNotice("删除工作区失败"); }
   };
   const toggleDesktop = async () => {
     const visible = !state.desktopMode;
-    await saveState({ ...state, desktopMode: visible });
+    await api()?.setDesktopMode(visible);
     setNotice(visible ? "工作区已显示" : "工作区已隐藏");
+  };
+  const updateLayoutBackup = async (action: "backup" | "restore") => {
+    const board = api();
+    if (!board || layoutBusy) return;
+    setLayoutBusy(true);
+    try {
+      if (action === "backup") {
+        const { count } = await board.backupWorkspaceLayout();
+        setNotice(count ? `已备份 ${count} 个工作区的布局` : "没有可备份的工作区");
+      } else {
+        const { count, missing } = await board.restoreWorkspaceLayout();
+        if (missing) setNotice("还没有工作区布局备份");
+        else setNotice(count ? `已恢复 ${count} 个工作区的布局` : "备份中没有匹配的工作区");
+      }
+    } catch {
+      setNotice(action === "backup" ? "备份工作区布局失败" : "恢复工作区布局失败");
+    } finally {
+      setLayoutBusy(false);
+    }
   };
   const toggleAutoStart = async () => {
     const next = await api()?.setAutoStart(!(autoStart ?? false));
     setAutoStart(Boolean(next));
     setNotice(next ? "已开启开机自启动" : "已关闭开机自启动");
   };
-  const running = state.workspaces.reduce((sum, workspace) => sum + workspace.tasks.filter((task) => task.status === "running").length, 0);
-  const completed = state.workspaces.reduce((sum, workspace) => sum + workspace.tasks.filter((task) => task.events.some((event) => event.type === "completed")).length, 0);
-  const countdowns = state.workspaces.filter((workspace) => workspace.type === "countdown").length;
-  return <main className="manager-shell">
-    <header className="topbar"><div className="brand"><div className="brand-mark"><LayoutGrid size={19} /></div><div><strong>桌面看板</strong><span>桌面工作区 · 记事、任务与倒计时</span></div></div><div className="top-actions"><span className="system-pill"><span className="status-dot" /> 运行中</span><button className="button secondary" onClick={() => void toggleDesktop()}>{state.desktopMode ? <EyeOff size={15} /> : <Eye size={15} />}{state.desktopMode ? "隐藏工作区" : "显示工作区"}</button><button className="button secondary" onClick={() => void api()?.openArchive()}><Archive size={15} />任务归档</button><button className="button secondary" onClick={() => void toggleAutoStart()}><Settings2 size={15} />开机自启动：{autoStart === null ? "读取中" : autoStart ? "开" : "关"}</button><button className="button primary" onClick={() => void api()?.quit()}>退出</button></div></header>
-    <section className="hero"><div><div className="eyebrow">DESKTOP WORKSPACES</div><h1>把重要的事放在桌面上。</h1><p>工作区直接位于桌面背景层，只在卡片范围内显示和交互。锁定后保持安静，解锁后可以拖动位置与大小。</p></div><div className="hero-orb"><Sparkles size={31} /></div></section>
-    <section className="stat-grid"><Stat label="工作区" value={String(state.workspaces.length)} hint="可独立设置类型" /><Stat label="进行中" value={String(running)} hint="正在运行的任务" /><Stat label="已完成" value={String(completed)} hint="后台保留的完成记录" /><Stat label="倒计时" value={String(countdowns)} hint="独立显示的事件" /><Stat label="桌面状态" value={state.desktopMode ? "显示" : "隐藏"} hint="系统托盘常驻" /></section>
-    <section className="section-head"><div><h2>工作区列表</h2><p>管理每个桌面工作区的类型、锁定状态和视觉效果。</p></div><div className="add-buttons"><button className="button secondary" onClick={() => void addWorkspace("note")}><Plus size={15} />新增记事栏</button><button className="button secondary" onClick={() => void addWorkspace("task")}><Plus size={15} />新增任务栏</button><button className="button primary" onClick={() => void addWorkspace("countdown")}><Plus size={15} />新增倒计时区</button></div></section>
-    <section className="workspace-admin-grid">{state.workspaces.map((workspace) => <WorkspaceAdminCard key={workspace.id} workspace={workspace} onUpdate={update} onDelete={remove} blurBusy={Boolean(blurBusy[workspace.id])} />)}</section>{notice && <div className="manager-toast" onAnimationEnd={() => setNotice("")}><CheckCircle2 size={15} />{notice}</div>}
-  </main>;
+  const updatePreferences = (patch: Partial<Preferences>) => {
+    void api()?.savePreferences(patch).catch(() => setNotice("保存设置失败，请重试"));
+  };
+  const navigate = (target: ManagerPage) => { location.hash = target === "workspaces" ? "manager" : target; };
+  return <div className="v1-shell">
+    <aside className="v1-sidebar">
+      <div className="v1-brand"><img src={brandIcon} alt="" /><strong>TYDashBoard</strong></div>
+      <nav aria-label="看板管理">{managerPages.map(([target, title, Icon]) => <button key={target} aria-current={page === target ? "page" : undefined} onClick={() => navigate(target)}><Icon size={17} />{title}</button>)}</nav>
+      <footer><span />V{appVersion}</footer>
+    </aside>
+    <main className="v1-main">
+      {page === "workspaces" && <>
+        <header className="v1-page-header">
+          <div><h1>工作区</h1><p>管理放在桌面上的记事、任务和倒计时。</p></div>
+          <div className="v1-inline">
+            <button className="v1-button" disabled={layoutBusy || !state.workspaces.length} title="保存位置、尺寸和折叠状态，替换上一次布局备份" onClick={() => void updateLayoutBackup("backup")}><Download size={15} />备份工作区布局</button>
+            <button className="v1-button" disabled={layoutBusy} title="恢复已有工作区的位置、尺寸和折叠状态" onClick={() => void updateLayoutBackup("restore")}><RotateCcw size={15} />恢复工作区布局</button>
+            <button className="v1-button" onClick={() => void toggleDesktop()}>{state.desktopMode ? <EyeOff size={15} /> : <Eye size={15} />}{state.desktopMode ? "隐藏工作区" : "显示工作区"}</button>
+            <button className="v1-button v1-primary" onClick={() => setAdding(true)}><Plus size={16} />新建工作区</button>
+          </div>
+        </header>
+        <div className="v1-workspace-columns">
+          <section className="v1-card"><div className="v1-card-title"><h2>我的工作区</h2><small>{state.workspaces.length} 个</small></div>
+            <div className="v1-workspace-list">{state.workspaces.map((item) => {
+              const [, kind, Icon] = workspaceTypes.find(([type]) => type === item.type) || workspaceTypes[0];
+              return <button key={item.id} onClick={() => setSelectedId(item.id)} aria-pressed={selected?.id === item.id}><span className={"v1-kind " + item.type}><Icon size={17} /></span><span><strong>{item.title}</strong><small>{kind}</small></span><ChevronDown className="v1-chevron" size={15} /></button>;
+            })}</div>
+            {adding && <form className="v1-new-workspace" onSubmit={(event) => { event.preventDefault(); void addWorkspace(newType); }}><label className="v1-setting-row">工作区类型<select value={newType} onChange={(event) => setNewType(event.target.value as WorkspaceType)} autoFocus>{workspaceTypes.map(([id, title]) => <option key={id} value={id}>{title}</option>)}</select></label><div className="v1-inline"><button className="v1-button" type="button" onClick={() => setAdding(false)}>取消</button><button className="v1-button v1-primary" type="submit">创建</button></div></form>}
+            {!state.workspaces.length && !adding && <p>还没有工作区。</p>}
+          </section>
+          {selected && <WorkspaceAdminCard key={selected.id} workspace={selected} onUpdate={update} onDelete={remove} blurBusy={Boolean(blurBusy[selected.id])} />}
+        </div>
+      </>}
+      {page === "appearance" && <Appearance preferences={preferences} update={updatePreferences} />}
+      {page === "archive" && <ArchiveWindow />}
+      {page === "settings" && <ApplicationSettings preferences={preferences} update={updatePreferences} autoStart={autoStart} onAutoStart={() => void toggleAutoStart()} />}
+      {notice && <div className="manager-toast" role="status" onAnimationEnd={() => setNotice("")}><CheckCircle2 size={15} />{notice}</div>}
+    </main>
+  </div>;
 }
+
 function Stat({ label, value, hint }: { label: string; value: string; hint: string }) { return <div className="stat-card"><span>{label}</span><strong>{value}</strong><small>{hint}</small></div>; }
 function WorkspaceAdminCard({ workspace, onUpdate, onDelete, blurBusy }: { workspace: Workspace; onUpdate: (id: string, patch: Partial<Workspace>) => Promise<void>; onDelete: (id: string) => Promise<void>; blurBusy: boolean }) {
   const locked = !workspace.editMode;
@@ -242,15 +307,16 @@ function WorkspaceAdminCard({ workspace, onUpdate, onDelete, blurBusy }: { works
     setOpacityDraft(String(nextPercent));
     void onUpdate(workspace.id, { opacity: nextPercent / 100 });
   };
-  return <article className="admin-card">
+  return <article className="admin-card v1-card">
     <div className="admin-card-head">
       <div className={"type-icon " + workspace.type}><span>{workspace.type === "note" ? <StickyNote size={18} /> : workspace.type === "task" ? <Check size={18} /> : <Timer size={18} />}</span></div>
       <div className="admin-title"><input value={workspace.title} aria-label="工作区名称" onChange={(event) => void onUpdate(workspace.id, { title: event.target.value })} /><span>{typeLabel} · {locked ? "已锁定" : "编辑中"}</span></div>
       <button className={"icon-action " + (locked ? "" : "active")} title={locked ? "解锁工作区" : "锁定工作区"} onClick={() => void onUpdate(workspace.id, { editMode: locked })}>{locked ? <Lock size={16} /> : <Unlock size={16} />}</button>
       <button className="icon-action danger" title="删除工作区" onClick={() => void onDelete(workspace.id)}><Trash2 size={16} /></button>
     </div>
+    <div className="v1-surface-preview" data-palette={workspace.type} aria-label="工作区背景预览"><div style={{ backgroundColor: "rgba(var(--desk-rgb)," + (1 - workspace.opacity) + ")", backdropFilter: workspace.blur > 0 ? "blur(7px)" : "none" }}>工作区背景预览</div></div>
     <div className="admin-fields">
-      <label className="type-field"><span>类型</span><select value={workspace.type} onChange={(event) => { const type = event.target.value as WorkspaceType; void onUpdate(workspace.id, { type, notes: type === "note" ? workspace.notes : [], tasks: type === "task" ? workspace.tasks : [] }); }}><option value="note">记事栏</option><option value="task">任务栏</option><option value="countdown">倒计时区</option></select></label>
+      <label className="type-field"><span>类型</span><select value={workspace.type} onChange={(event) => { const type = event.target.value as WorkspaceType; void onUpdate(workspace.id, { type }); }}><option value="note">记事栏</option><option value="task">任务栏</option><option value="countdown">倒计时区</option></select></label>
       <label className="opacity-field"><span className="field-label"><span>透明度</span><b>{Math.round(workspace.opacity * 100)}%</b></span><div className="opacity-control"><input className="opacity-range" type="range" min="0" max="100" step="1" value={Math.round(workspace.opacity * 100)} onChange={(event) => updateOpacityFromRange(event.target.value)} /><div className="opacity-number-wrap"><input className="opacity-number" type="number" min="0" max="100" step="1" inputMode="numeric" aria-label="透明度百分比" value={opacityDraft} onChange={(event) => setOpacityDraft(event.target.value)} onBlur={commitOpacity} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} /><span>%</span></div></div></label>
       <label className="toggle-field"><span>背景虚化</span><button type="button" className={"toggle-button " + (workspace.blur > 0 ? "on" : "")} onClick={() => void onUpdate(workspace.id, { blur: workspace.blur > 0 ? 0 : 32 })} disabled={blurBusy} aria-busy={blurBusy} aria-pressed={workspace.blur > 0}>{workspace.blur > 0 ? "已开启" : "已关闭"}</button></label>
     </div>
@@ -261,7 +327,8 @@ function WorkspaceAdminCard({ workspace, onUpdate, onDelete, blurBusy }: { works
 function WorkspaceWindow({ id }: { id: string }) {
   const state = useBoardState();
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState<RichText>(emptyRich);
+  useTheme(state?.preferences, true);
   const [reminderId, setReminderId] = useState<string | null>(null);
   const [dueId, setDueId] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState("");
@@ -276,10 +343,14 @@ function WorkspaceWindow({ id }: { id: string }) {
 
   useEffect(() => {
     const next = state?.workspaces.find((item) => item.id === id) || null;
-    setWorkspace(next);
-    workspaceRef.current = next;
+    if (!interactionRef.current && workspaceRef.current !== next) {
+      setWorkspace(next);
+      workspaceRef.current = next;
+    }
     workspacesRef.current = state?.workspaces || [];
   }, [state, id]);
+
+  useEffect(() => api()?.onReminderDue((event) => { if (event.workspaceId === id) setDueId(event.noteId); }), [id]);
 
   useEffect(() => {
     const active = interactionRef.current;
@@ -306,16 +377,7 @@ function WorkspaceWindow({ id }: { id: string }) {
       if (active.kind === "drag") {
         bounds = snapWorkspaceBounds(id, { x: Math.round(active.x + dx), y: Math.round(active.y + dy), width: active.width, height: active.height }, workspacesRef.current);
       } else {
-        const edges = active.edges || { left: false, top: false, right: true, bottom: true };
-        let left = active.x;
-        let top = active.y;
-        let right = active.x + active.width;
-        let bottom = active.y + active.height;
-        if (edges.left) left = Math.min(right - minimum.width, active.x + dx);
-        if (edges.right) right = Math.max(left + minimum.width, active.x + active.width + dx);
-        if (edges.top) top = Math.min(bottom - minimum.height, active.y + dy);
-        if (edges.bottom) bottom = Math.max(top + minimum.height, active.y + active.height + dy);
-        bounds = { x: Math.round(left), y: Math.round(top), width: Math.round(right - left), height: Math.round(bottom - top) };
+        bounds = resizeStep(active, active.edges || { right: true, bottom: true }, dx, dy, minimum);
       }
       workspaceRef.current = { ...current, ...bounds };
       queuePreview(bounds);
@@ -353,14 +415,14 @@ function WorkspaceWindow({ id }: { id: string }) {
   if (!workspace) return <Loading />;
   const countdown = workspace.countdown || emptyCountdown();
   const update = (patch: Partial<Workspace>) => {
-    const next = { ...workspace, ...patch };
+    const next = { ...(workspaceRef.current || workspace), ...patch };
     workspaceRef.current = next;
     setWorkspace(next);
-    void saveWorkspace(next);
+    void api()?.patchWorkspace(id, patch).catch(() => window.alert("保存失败，请重试"));
   };
-  const updateNote = (noteId: string, patch: Partial<NoteItem>) => update({ notes: workspace.notes.map((note) => note.id === noteId ? { ...note, ...patch, updatedAt: isoNow() } : note) });
+  const updateNote = (noteId: string, patch: Partial<NoteItem>) => update({ notes: (workspaceRef.current || workspace).notes.map((note) => note.id === noteId ? { ...note, ...patch, updatedAt: isoNow() } : note) });
   const updateTask = async (taskId: string, status: TaskStatus) => {
-    const current = workspace.tasks.find((task) => task.id === taskId);
+    const current = (workspaceRef.current || workspace).tasks.find((task) => task.id === taskId);
     if (!current || current.status === "completed") return;
     const now = isoNow();
     let next = { ...current, status };
@@ -375,19 +437,20 @@ function WorkspaceWindow({ id }: { id: string }) {
       setCelebrate(current.title);
       window.setTimeout(() => setCelebrate(""), 2200);
     }
-    await saveWorkspace({ ...workspace, tasks: workspace.tasks.map((task) => task.id === taskId ? next : task) });
+    update({ tasks: (workspaceRef.current || workspace).tasks.map((task) => task.id === taskId ? next : task) });
   };
   const addItem = () => {
-    const value = draft.trim();
-    if (!value) return;
-    if (workspace.type === "note") update({ notes: [...workspace.notes, { ...makeNote(value), order: workspace.notes.length }] });
-    else if (workspace.type === "task") update({ tasks: [...workspace.tasks, makeTask(value)] });
-    setDraft("");
+    const value = plainText(draft);
+    if (!value.trim()) return;
+    const current = workspaceRef.current || workspace;
+    if (current.type === "note") update({ notes: [...current.notes, { ...makeNote(value), rich: draft, order: current.notes.length }] });
+    else if (current.type === "task") update({ tasks: [...current.tasks, { ...makeTask(value), rich: draft }] });
+    setDraft(emptyRich);
   };
   const removeNote = (noteId: string) => { if (window.confirm("确定删除这条记事吗？")) update({ notes: workspace.notes.filter((note) => note.id !== noteId) }); };
   const clearNotes = () => { if (workspace.notes.length && window.confirm("确定清空全部记事吗？此操作不可恢复。")) update({ notes: [] }); };
   const begin = (event: React.PointerEvent, kind: "drag" | "resize", edges?: ResizeEdges) => {
-    if (!workspace.editMode) return;
+    if (!workspace.editMode || event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     const target = event.currentTarget as HTMLElement;
@@ -398,13 +461,7 @@ function WorkspaceWindow({ id }: { id: string }) {
     setInteraction(kind);
     void api()?.beginWorkspaceInteraction(id);
   };
-  const beginCountdown = (event: React.PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const edgeSize = 14;
-    const edges = { left: event.clientX - rect.left <= edgeSize, top: event.clientY - rect.top <= edgeSize, right: rect.right - event.clientX <= edgeSize, bottom: rect.bottom - event.clientY <= edgeSize };
-    const resizing = edges.left || edges.top || edges.right || edges.bottom;
-    begin(event, resizing ? "resize" : "drag", resizing ? edges : undefined);
-  };
+  const beginCountdown = (event: React.PointerEvent<HTMLDivElement>) => begin(event, "drag");
   const dueNote = workspace.notes.find((note) => note.id === dueId) || null;
   const reminderNote = workspace.notes.find((note) => note.id === reminderId) || null;
   const workspaceSummary = workspace.editMode ? "编辑模式·可拖动和调整大小" : workspace.type === "note" ? workspace.notes.length + " 条记事" : workspace.type === "task" ? workspace.tasks.filter((task) => task.status !== "completed").length + " 项未完成" : countdown.targetAt ? (countdown.eventName || formatCountdownTarget(countdown.targetAt)) : "尚未设置目标";
@@ -412,9 +469,9 @@ function WorkspaceWindow({ id }: { id: string }) {
   return <main style={{ "--panel-opacity": Math.max(0, Math.min(1, 1 - workspace.opacity)), "--panel-blur": workspace.blur + "px" } as CSSProperties} className={"desktop-workspace " + (workspace.editMode ? "editing" : "locked") + (workspace.type === "countdown" ? " countdown-workspace" : "")}>
     <article className={"glass-card " + (workspace.blur > 0 ? "glass-enabled" : "glass-disabled") + (workspace.type === "countdown" ? " countdown-frame-" + countdownFrame + " countdown-compact" : "")}>
       <header className="workspace-bar" onPointerDown={(event) => begin(event, "drag")}><div className="workspace-heading"><div className={"workspace-symbol " + workspace.type}><span>{workspace.type === "note" ? <StickyNote size={16} /> : workspace.type === "task" ? <Check size={16} /> : <Timer size={16} />}</span></div><div className="heading-copy">{workspace.editMode ? <input value={workspace.title} aria-label="工作区名称" onChange={(event) => update({ title: event.target.value })} onPointerDown={(event) => event.stopPropagation()} /> : <strong>{workspace.title}</strong>}<small>{workspaceSummary}</small></div></div><div className="workspace-actions"><button className="round-button" title={workspace.editMode ? "锁定工作区" : "解锁工作区"} onPointerDown={(event) => event.stopPropagation()} onClick={() => update({ editMode: !workspace.editMode })}>{workspace.editMode ? <Unlock size={15} /> : <Lock size={15} />}</button><button className="round-button" title="打开管理面板" onPointerDown={(event) => event.stopPropagation()} onClick={() => void api()?.openManager()}><Settings2 size={15} /></button></div></header>
-      {workspace.type === "note" ? <div className="workspace-body">{workspace.notes.map((note) => <NoteRow key={note.id} note={note} onEdit={(content) => updateNote(note.id, { content })} onDelete={() => removeNote(note.id)} onReminder={() => setReminderId(note.id)} />)}<AddRow value={draft} onChange={setDraft} onAdd={addItem} placeholder="添加一条记事………"/>{workspace.notes.length === 0 && <Empty label="暂无记事" />}</div> : workspace.type === "task" ? <div className="workspace-body">{workspace.tasks.filter((task) => task.status !== "completed").map((task) => <TaskRow key={task.id} task={task} onEdit={(title) => update({ tasks: workspace.tasks.map((entry) => entry.id === task.id ? { ...entry, title } : entry) })} onStatus={(status) => void updateTask(task.id, status)} onDelete={() => update({ tasks: workspace.tasks.filter((entry) => entry.id !== task.id) })} />)}<AddRow value={draft} onChange={setDraft} onAdd={addItem} placeholder="添加一个任务………"/>{workspace.tasks.filter((task) => task.status !== "completed").length === 0 && <Empty label="暂无未完成任务" />}</div> : <CountdownBody countdown={countdown} onPointerDown={workspace.editMode ? beginCountdown : undefined} />}
+      {workspace.type === "note" ? <div className="workspace-body">{workspace.notes.map((note) => <NoteRow key={note.id} note={note} onEdit={(rich) => updateNote(note.id, { rich, content: plainText(rich) })} onDelete={() => removeNote(note.id)} onReminder={() => setReminderId(note.id)} />)}<AddRow value={draft} onChange={setDraft} onAdd={addItem} placeholder="添加一条记事………"/>{workspace.notes.length === 0 && <Empty label="暂无记事" />}</div> : workspace.type === "task" ? <div className="workspace-body">{workspace.tasks.filter((task) => task.status !== "completed").map((task) => <TaskRow key={task.id} task={task} onEdit={(rich) => update({ tasks: (workspaceRef.current || workspace).tasks.map((entry) => entry.id === task.id ? { ...entry, rich, title: plainText(rich) } : entry) })} onStatus={(status) => void updateTask(task.id, status)} onDelete={() => update({ tasks: workspace.tasks.filter((entry) => entry.id !== task.id) })} />)}<AddRow value={draft} onChange={setDraft} onAdd={addItem} placeholder="添加一个任务………"/>{workspace.tasks.filter((task) => task.status !== "completed").length === 0 && <Empty label="暂无未完成任务" />}</div> : <CountdownBody countdown={countdown} onPointerDown={workspace.editMode ? beginCountdown : undefined} />}
       <footer className="workspace-footer"><span>{workspace.type === "note" ? workspace.notes.length + " 条记事 · " + workspace.notes.filter((note) => note.reminder.enabled).length + " 个提醒" : workspace.type === "task" ? workspace.tasks.filter((task) => task.status === "completed").length + " 个已完成" : countdown.targetAt ? "目标：" + formatCountdownTarget(countdown.targetAt) : "请在管理面板设置目标时间"}</span>{workspace.type === "note" ? <button className="footer-link" onClick={clearNotes}><Trash2 size={12} />清空</button> : workspace.type === "task" ? <button className="footer-link" onClick={() => void api()?.openArchive()}><Archive size={12} />归档</button> : <button className="footer-link" onClick={() => void api()?.openManager()}><Settings2 size={12} />设置</button>}</footer>
-      {workspace.editMode && countdownFrame !== "hidden" && <div className="resize-handle" onPointerDown={(event) => begin(event, "resize")} />}
+      {workspace.editMode && resizeDirections.map(([direction, edges]) => <div key={direction} className={"resize-zone resize-" + direction} aria-hidden="true" onPointerDown={(event) => begin(event, "resize", edges)} />)}
       {reminderNote && <ReminderEditor note={reminderNote} onClose={() => setReminderId(null)} onSave={(reminder) => { updateNote(reminderNote.id, { reminder }); setReminderId(null); }} />}
       {dueNote && <ReminderDue note={dueNote} onClose={() => setDueId(null)} onSnooze={(minutes) => { updateNote(dueNote.id, { reminder: { ...dueNote.reminder, status: "snoozed", remindAt: new Date(Date.now() + minutes * 60000).toISOString() } }); setDueId(null); }} />}
       {celebrate && <Celebration title={celebrate} />}
@@ -456,14 +513,18 @@ function CountdownPreview({ countdown }: { countdown: CountdownConfig }) {
   </div>;
 }
 
-function NoteRow({ note, onEdit, onDelete, onReminder }: { note: NoteItem; onEdit: (content: string) => void; onDelete: () => void; onReminder: () => void }) { const reminderClass = note.reminder.enabled ? note.reminder.status === "triggered" ? "due" : "set" : "muted"; return <div className={"note-line " + reminderClass}><span className="bullet">•</span><input value={note.content} aria-label="记事内容" onChange={(event) => onEdit(event.target.value)} /><div className="line-actions"><button className={"alarm-icon " + reminderClass} title={note.reminder.enabled ? "提醒 " + formatDate(note.reminder.remindAt) : "设置提醒"} onClick={onReminder}><AlarmClock size={14} /></button><button className="delete-icon" title="删除记事" onClick={onDelete}><X size={14} /></button></div>{note.reminder.enabled && <small>{note.reminder.status === "triggered" ? "已提醒" : formatDate(note.reminder.remindAt)}</small>}</div>; }
-function AddRow({ value, onChange, onAdd, placeholder }: { value: string; onChange: (value: string) => void; onAdd: () => void; placeholder: string }) { return <div className="add-row"><input value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") onAdd(); }} /><button title="添加" onClick={onAdd}><Plus size={15} /></button></div>; }
-function TaskRow({ task, onEdit, onStatus, onDelete }: { task: TaskItem; onEdit: (title: string) => void; onStatus: (status: TaskStatus) => void; onDelete: () => void }) { return <div className={"task-line " + task.status}><div className="task-title"><span className="task-status-dot" /><input value={task.title} aria-label="任务内容" onChange={(event) => onEdit(event.target.value)} /><button className="delete-icon" title="删除任务" onClick={onDelete}><X size={13} /></button></div><div className="task-bottom"><div className="task-controls">{task.status === "running" ? <button title="暂停" onClick={() => onStatus("paused")}><Pause size={11} />暂停</button> : <button title="继续" onClick={() => onStatus("running")}><Play size={11} />继续</button>}<button className="finish" title="完成" onClick={() => onStatus("completed")}><Check size={11} />完成</button></div></div></div>; }
+function NoteRow({ note, onEdit, onDelete, onReminder }: { note: NoteItem; onEdit: (content: RichText) => void; onDelete: () => void; onReminder: () => void }) { const reminderClass = note.reminder.enabled ? note.reminder.status === "triggered" ? "due" : "set" : "muted"; return <div className={"note-line " + reminderClass}><span className="bullet">•</span><RichEditor value={note.rich || fromPlain(note.content)} label="记事内容" onChange={onEdit} /><div className="line-actions"><button className={"alarm-icon " + reminderClass} title={note.reminder.enabled ? "提醒 " + formatDate(note.reminder.remindAt) : "设置提醒"} onClick={onReminder}><AlarmClock size={14} /></button><button className="delete-icon" title="删除记事" onClick={onDelete}><X size={14} /></button></div>{note.reminder.enabled && <small>{note.reminder.status === "triggered" ? "已提醒" : formatDate(note.reminder.remindAt)}</small>}</div>; }
+function AddRow({ value, onChange, onAdd, placeholder }: { value: RichText; onChange: (value: RichText) => void; onAdd: () => void; placeholder: string }) {
+  const [revision, setRevision] = useState(0);
+  const submit = () => { if (plainText(value).trim()) { onAdd(); setRevision((previous) => previous + 1); } };
+  return <div className="add-row"><RichEditor key={revision} value={value} label={placeholder} placeholder={placeholder} onChange={onChange} onSubmit={submit} /><button title="添加 (Ctrl+Enter)" onClick={submit}><Plus size={15} /></button></div>;
+}
+function TaskRow({ task, onEdit, onStatus, onDelete }: { task: TaskItem; onEdit: (title: RichText) => void; onStatus: (status: TaskStatus) => void; onDelete: () => void }) { return <div className={"task-line " + task.status}><div className="task-title"><span className="task-status-dot" /><RichEditor value={task.rich || fromPlain(task.title)} label="任务内容" onChange={onEdit} /><button className="delete-icon" title="删除任务" onClick={onDelete}><X size={13} /></button></div><div className="task-bottom"><div className="task-controls">{task.status === "running" ? <button title="暂停" onClick={() => onStatus("paused")}><Pause size={11} />暂停</button> : <button title="继续" onClick={() => onStatus("running")}><Play size={11} />继续</button>}<button className="finish" title="完成" onClick={() => onStatus("completed")}><Check size={11} />完成</button></div></div></div>; }
 function Empty({ label }: { label: string }) { return <div className="empty-state"><CheckCircle2 size={21} /><span>{label}</span></div>; }
 function ReminderEditor({ note, onClose, onSave }: { note: NoteItem; onClose: () => void; onSave: (reminder: Reminder) => void }) { const [value, setValue] = useState(toLocalDateTime(note.reminder.remindAt)); const [advance, setAdvance] = useState(String(note.reminder.advanceMinutes || 0)); return <div className="modal-layer"><div className="small-modal"><div className="modal-head"><div><span className="eyebrow">NOTE REMINDER</span><h3>设置定时提醒</h3></div><button className="icon-action" onClick={onClose}><X size={15} /></button></div><p className="modal-note">{note.content || "未填写内容"}</p><label>提醒时间<input type="datetime-local" value={value} onChange={(event) => setValue(event.target.value)} /></label><label>提前提醒<select value={advance} onChange={(event) => setAdvance(event.target.value)}><option value="0">准时提醒</option><option value="5">提前 5 分钟</option><option value="10">提前 10 分钟</option><option value="30">提前 30 分钟</option></select></label><div className="modal-actions"><button className="button secondary" onClick={() => onSave({ ...emptyReminder(), status: "none" })}>取消提醒</button><button className="button primary" disabled={!value} onClick={() => onSave({ enabled: true, remindAt: fromLocalDateTime(value), advanceMinutes: Number(advance), status: "scheduled" })}>保存提醒</button></div></div></div>; }
 function ReminderDue({ note, onClose, onSnooze }: { note: NoteItem; onClose: () => void; onSnooze: (minutes: number) => void }) { return <div className="modal-layer"><div className="due-modal"><div className="celebrate-badge"><AlarmClock size={25} /></div><span className="eyebrow">提醒时间到了</span><h3>{note.content}</h3><p>这是你为这条记事设置的提醒。</p><div className="modal-actions"><button className="button secondary" onClick={onClose}>知道了</button><button className="button primary" onClick={() => onSnooze(10)}>延后 10 分钟</button></div></div></div>; }
 function Celebration({ title }: { title: string }) { return <div className="celebration"><div className="celebration-stars"><Sparkles size={23} /></div><strong>完成得漂亮！</strong><span>“{title}” 已完成</span><small>又向目标前进了一步。</small></div>; }
 
-function ArchiveWindow() { const state = useBoardState(); const [period, setPeriod] = useState<"all" | "day" | "month" | "year">("all"); const from = useMemo(() => { const now = new Date(); if (period === "day") return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1).getTime(); if (period === "year") return new Date(now.getFullYear(), 0, 1).getTime(); return 0; }, [period]); if (!state) return <Loading />; const all = state.workspaces.flatMap((workspace) => workspace.tasks.filter((task) => task.events.some((event) => event.type === "completed")).map((task) => ({ ...task, workspaceTitle: workspace.title, workspaceId: workspace.id }))); const completed = all.filter((task) => new Date(task.completedAt || 0).getTime() >= from).sort((a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime()); const restore = async (workspaceId: string, taskId: string) => { const next = { ...state, workspaces: state.workspaces.map((workspace) => workspace.id === workspaceId ? { ...workspace, tasks: workspace.tasks.map((task) => task.id === taskId ? { ...task, status: "todo" as TaskStatus, events: [...task.events, { type: "reopened", at: isoNow() }] } : task) } : workspace) }; await saveState(next); }; const exportData = async (format: "json" | "csv") => { const content = format === "json" ? JSON.stringify({ exportedAt: isoNow(), period, tasks: completed }, null, 2) : ["任务,工作区,完成时间,专注时长,暂停次数", ...completed.map((task) => [task.title, task.workspaceTitle, formatDate(task.completedAt), formatDuration(task.totalActiveMs), task.events.filter((event) => event.type === "paused").length].map((value) => "\"" + String(value).replaceAll("\"", "\"\"") + "\"").join(","))].join("\n"); await api()?.exportData({ format, content }); }; return <main className="archive-shell"><header className="topbar"><div className="brand"><div className="brand-mark"><Archive size={19} /></div><div><strong>任务归档</strong><span>已完成任务与专注记录</span></div></div><div className="top-actions"><button className="button secondary" onClick={() => void api()?.openManager()}><Settings2 size={15} />返回管理面板</button></div></header><section className="archive-panel"><div className="archive-toolbar"><div><div className="eyebrow">TASK HISTORY</div><h1>完成记录</h1></div><div className="period-tabs">{([ ["all", "全部"], ["day", "今天"], ["month", "本月"], ["year", "今年"] ] as const).map(([key, label]) => <button className={period === key ? "active" : ""} key={key} onClick={() => setPeriod(key)}>{label}</button>)}</div></div><div className="archive-summary"><Stat label="完成任务" value={String(completed.length)} hint="当前筛选范围" /><Stat label="完成次数" value={String(completed.reduce((sum, task) => sum + task.events.filter((event) => event.type === "completed").length, 0))} hint="包含重复完成记录" /><Stat label="累计专注" value={formatDuration(completed.reduce((sum, task) => sum + task.totalActiveMs, 0))} hint="按任务累计" /></div><div className="archive-list">{completed.length === 0 ? <div className="archive-empty"><ArchiveRestore size={28} /><strong>还没有完成记录</strong><span>完成任务后，这里会保留可恢复的历史。</span></div> : completed.map((task) => <div className="archive-item" key={task.workspaceId + "-" + task.id}><div className="archive-task-icon"><Check size={16} /></div><div className="archive-task-main"><strong>{task.title}</strong><span>{task.workspaceTitle} · 暂停 {task.events.filter((event) => event.type === "paused").length} 次 · {formatDuration(task.totalActiveMs)}</span></div><time>{formatDate(task.completedAt)}</time><button className="button secondary" disabled={task.status !== "completed"} onClick={() => void restore(task.workspaceId, task.id)}><RotateCcw size={14} />{task.status === "completed" ? "恢复" : "已恢复"}</button></div>)}</div><footer className="archive-footer"><span>完成任务仍保存在后台，可恢复到桌面继续统计。</span><div><button className="button secondary" onClick={() => void exportData("json")}>导出 JSON</button><button className="button primary" onClick={() => void exportData("csv")}>导出 CSV</button></div></footer></section></main>; }
-function Loading() { return <div className="loading"><div className="loading-spinner" /><span>正在加载桌面看板…</span></div>; }
+function ArchiveWindow() { const state = useBoardState(); const [period, setPeriod] = useState<"all" | "day" | "month" | "year">("all"); const from = useMemo(() => { const now = new Date(); if (period === "day") return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1).getTime(); if (period === "year") return new Date(now.getFullYear(), 0, 1).getTime(); return 0; }, [period]); if (!state) return <Loading />; const all = state.workspaces.flatMap((workspace) => workspace.tasks.filter((task) => task.events.some((event) => event.type === "completed")).map((task) => ({ ...task, workspaceTitle: workspace.title, workspaceId: workspace.id }))); const completed = all.filter((task) => new Date(task.completedAt || 0).getTime() >= from).sort((a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime()); const restore = async (workspaceId: string, taskId: string) => { await api()?.restoreTask(workspaceId, taskId); }; const exportData = async (format: "json" | "csv") => { const content = format === "json" ? JSON.stringify({ exportedAt: isoNow(), period, tasks: completed }, null, 2) : ["任务,工作区,完成时间,专注时长,暂停次数", ...completed.map((task) => [task.title, task.workspaceTitle, formatDate(task.completedAt), formatDuration(task.totalActiveMs), task.events.filter((event) => event.type === "paused").length].map((value) => "\"" + String(value).replaceAll("\"", "\"\"") + "\"").join(","))].join("\n"); await api()?.exportData({ format, content }); }; return <div className="archive-shell v1-archive"><header className="v1-page-header"><div><h1>任务归档</h1><p>查找完成记录，或把任务恢复到桌面。</p></div></header><section className="archive-panel"><div className="archive-toolbar"><div><div className="eyebrow">TASK HISTORY</div><h1>完成记录</h1></div><div className="period-tabs">{([ ["all", "全部"], ["day", "今天"], ["month", "本月"], ["year", "今年"] ] as const).map(([key, label]) => <button className={period === key ? "active" : ""} key={key} onClick={() => setPeriod(key)}>{label}</button>)}</div></div><div className="archive-summary"><Stat label="完成任务" value={String(completed.length)} hint="当前筛选范围" /><Stat label="完成次数" value={String(completed.reduce((sum, task) => sum + task.events.filter((event) => event.type === "completed").length, 0))} hint="包含重复完成记录" /><Stat label="累计专注" value={formatDuration(completed.reduce((sum, task) => sum + task.totalActiveMs, 0))} hint="按任务累计" /></div><div className="archive-list">{completed.length === 0 ? <div className="archive-empty"><ArchiveRestore size={28} /><strong>还没有完成记录</strong><span>完成任务后，这里会保留可恢复的历史。</span></div> : completed.map((task) => <div className="archive-item" key={task.workspaceId + "-" + task.id}><div className="archive-task-icon"><Check size={16} /></div><div className="archive-task-main"><strong>{task.title}</strong><span>{task.workspaceTitle} · 暂停 {task.events.filter((event) => event.type === "paused").length} 次 · {formatDuration(task.totalActiveMs)}</span></div><time>{formatDate(task.completedAt)}</time><button className="button secondary" disabled={task.status !== "completed"} onClick={() => void restore(task.workspaceId, task.id)}><RotateCcw size={14} />{task.status === "completed" ? "恢复" : "已恢复"}</button></div>)}</div><footer className="archive-footer"><span>完成任务仍保存在后台，可恢复到桌面继续统计。</span><div><button className="button secondary" onClick={() => void exportData("json")}>导出 JSON</button><button className="button primary" onClick={() => void exportData("csv")}>导出 CSV</button></div></footer></section></div>; }
+function Loading() { return <div className="loading"><div className="loading-spinner" /><span>正在加载 TYDashBoard…</span></div>; }
 export default App;
